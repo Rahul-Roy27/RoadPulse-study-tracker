@@ -9,10 +9,13 @@ import { TaskDetailModal } from './components/modals/TaskDetailModal.jsx';
 import { Sidebar } from './components/layout/Sidebar.jsx';
 import roadmap from './data/roadmap.json';
 import { DsaPage } from './pages/DsaPage.jsx';
+import { HistoryPage } from './pages/HistoryPage.jsx';
 import { LogFocusPage } from './pages/LogFocusPage.jsx';
+import { ProgressPage } from './pages/ProgressPage.jsx';
 import { ResourcesPage } from './pages/ResourcesPage.jsx';
 import { RoadmapPage } from './pages/RoadmapPage.jsx';
 import { TodayPage } from './pages/TodayPage.jsx';
+import { WeeklyReviewPage } from './pages/WeeklyReviewPage.jsx';
 import { getCurrentWeek } from './lib/dates.js';
 import { useStore } from './lib/store.js';
 
@@ -23,6 +26,7 @@ export default function App() {
 
   const [detailTask, setDetailTask] = useState(null);
   const [sessionTask, setSessionTask] = useState(null);
+  const [editingSession, setEditingSession] = useState(null);
   const [sessionOpen, setSessionOpen] = useState(false);
   const [focusTask, setFocusTask] = useState(null);
   const [focusOpen, setFocusOpen] = useState(false);
@@ -40,6 +44,10 @@ export default function App() {
 
   const toggleTheme = () => {
     setState((s) => ({ ...s, theme: s.theme === 'light' ? 'dark' : 'light' }));
+  };
+
+  const toggleSidebar = () => {
+    setState((s) => ({ ...s, sidebarCollapsed: !s.sidebarCollapsed }));
   };
 
   useEffect(() => {
@@ -75,6 +83,8 @@ export default function App() {
         onSelectTab={setTab}
         theme={state.theme || 'dark'}
         onToggleTheme={toggleTheme}
+        collapsed={Boolean(state.sidebarCollapsed)}
+        onToggleCollapse={toggleSidebar}
         onOpenSettings={() => setSettingsOpen(true)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
@@ -132,6 +142,31 @@ export default function App() {
                 setResourceOpen(true);
               }}
             />
+          ) : tab === 'Progress' ? (
+            <ProgressPage roadmap={roadmap} state={state} />
+          ) : tab === 'History' ? (
+            <HistoryPage
+              roadmap={roadmap}
+              state={state}
+              setState={setState}
+              onLogSession={() => {
+                setEditingSession(null);
+                setSessionTask(weekTasks[0]);
+                setSessionOpen(true);
+              }}
+              onEditSession={(s) => {
+                setSessionTask(null);
+                setEditingSession(s);
+                setSessionOpen(true);
+              }}
+              onEditDsa={(p) => {
+                setEditingDsa(p);
+                setDsaOpen(true);
+              }}
+              onOpenTaskDetail={(t) => setDetailTask(t)}
+            />
+          ) : tab === 'WeeklyReview' ? (
+            <WeeklyReviewPage roadmap={roadmap} state={state} setState={setState} />
           ) : (
             <div className="placeholder-page">
               <span className="week-pill">Next Page</span>
@@ -163,8 +198,12 @@ export default function App() {
 
       <LogSessionModal
         open={sessionOpen}
-        onClose={() => setSessionOpen(false)}
+        onClose={() => {
+          setSessionOpen(false);
+          setEditingSession(null);
+        }}
         initialTask={sessionTask}
+        initialSession={editingSession}
         weekTasks={weekTasks}
         state={state}
         setState={setState}
