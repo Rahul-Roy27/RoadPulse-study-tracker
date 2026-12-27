@@ -1,0 +1,212 @@
+import { useEffect, useMemo, useState } from 'react';
+import { MenuIcon } from './components/ui/Icons.jsx';
+import { AddResourceModal } from './components/modals/AddResourceModal.jsx';
+import { FocusTimerModal } from './components/modals/FocusTimerModal.jsx';
+import { LogDsaModal } from './components/modals/LogDsaModal.jsx';
+import { LogSessionModal } from './components/modals/LogSessionModal.jsx';
+import { SettingsModal } from './components/modals/SettingsModal.jsx';
+import { TaskDetailModal } from './components/modals/TaskDetailModal.jsx';
+import { Sidebar } from './components/layout/Sidebar.jsx';
+import roadmap from './data/roadmap.json';
+import { DsaPage } from './pages/DsaPage.jsx';
+import { LogFocusPage } from './pages/LogFocusPage.jsx';
+import { ResourcesPage } from './pages/ResourcesPage.jsx';
+import { RoadmapPage } from './pages/RoadmapPage.jsx';
+import { TodayPage } from './pages/TodayPage.jsx';
+import { getCurrentWeek } from './lib/dates.js';
+import { useStore } from './lib/store.js';
+
+export default function App() {
+  const [state, setState] = useStore();
+  const [tab, setTab] = useState('Today');
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [detailTask, setDetailTask] = useState(null);
+  const [sessionTask, setSessionTask] = useState(null);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  const [focusTask, setFocusTask] = useState(null);
+  const [focusOpen, setFocusOpen] = useState(false);
+  const [dsaOpen, setDsaOpen] = useState(false);
+  const [editingDsa, setEditingDsa] = useState(null);
+  const [resourceOpen, setResourceOpen] = useState(false);
+  const [editingResource, setEditingResource] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const currentW = useMemo(() => getCurrentWeek(roadmap.weeks), []);
+  const weekTasks = useMemo(
+    () => roadmap.tasks.filter((t) => t.week === currentW.n),
+    [currentW.n]
+  );
+
+  const toggleTheme = () => {
+    setState((s) => ({ ...s, theme: s.theme === 'light' ? 'dark' : 'light' }));
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.key === 't' || e.key === 'T') {
+        toggleTheme();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div className="app-shell">
+      <div className="mobile-topbar">
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Open menu"
+          onClick={() => setMobileOpen(true)}
+        >
+          <MenuIcon />
+        </button>
+        <span className="mobile-brand">RoadPulse</span>
+        <span className="week-pill">W{currentW.n}/20</span>
+      </div>
+
+      <Sidebar
+        activeTab={tab}
+        onSelectTab={setTab}
+        theme={state.theme || 'dark'}
+        onToggleTheme={toggleTheme}
+        onOpenSettings={() => setSettingsOpen(true)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+
+      <main className="main-content">
+        <div className="main-container">
+          {tab === 'Today' ? (
+            <TodayPage
+              roadmap={roadmap}
+              state={state}
+              onOpenDetail={(t) => setDetailTask(t)}
+              onOpenLogSession={(t) => {
+                setSessionTask(t);
+                setSessionOpen(true);
+              }}
+              onOpenFocus={(t) => {
+                setFocusTask(t);
+                setFocusOpen(true);
+              }}
+              onOpenLogDsa={() => {
+                setEditingDsa(null);
+                setDsaOpen(true);
+              }}
+            />
+          ) : tab === 'Roadmap' ? (
+            <RoadmapPage roadmap={roadmap} state={state} setState={setState} />
+          ) : tab === 'LogFocus' ? (
+            <LogFocusPage roadmap={roadmap} state={state} setState={setState} />
+          ) : tab === 'DSA' ? (
+            <DsaPage
+              roadmap={roadmap}
+              state={state}
+              setState={setState}
+              onAddProblem={() => {
+                setEditingDsa(null);
+                setDsaOpen(true);
+              }}
+              onEditProblem={(p) => {
+                setEditingDsa(p);
+                setDsaOpen(true);
+              }}
+            />
+          ) : tab === 'Resources' ? (
+            <ResourcesPage
+              roadmap={roadmap}
+              state={state}
+              setState={setState}
+              onAddResource={() => {
+                setEditingResource(null);
+                setResourceOpen(true);
+              }}
+              onEditResource={(r) => {
+                setEditingResource(r);
+                setResourceOpen(true);
+              }}
+            />
+          ) : (
+            <div className="placeholder-page">
+              <span className="week-pill">Next Page</span>
+              <h1>{tab}</h1>
+              <p>Sidebar and Today are built first. Ready to build {tab} next after your review.</p>
+              <button type="button" className="btn btn-primary" onClick={() => setTab('Today')}>
+                Back to Today
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <TaskDetailModal
+        task={detailTask}
+        state={state}
+        setState={setState}
+        dropdowns={roadmap.dropdowns}
+        onClose={() => setDetailTask(null)}
+        onLogSession={(t) => {
+          setSessionTask(t);
+          setSessionOpen(true);
+        }}
+        onStartFocus={(t) => {
+          setFocusTask(t);
+          setFocusOpen(true);
+        }}
+      />
+
+      <LogSessionModal
+        open={sessionOpen}
+        onClose={() => setSessionOpen(false)}
+        initialTask={sessionTask}
+        weekTasks={weekTasks}
+        state={state}
+        setState={setState}
+      />
+
+      <FocusTimerModal
+        open={focusOpen}
+        onClose={() => setFocusOpen(false)}
+        initialTask={focusTask}
+        weekTasks={weekTasks}
+        state={state}
+        setState={setState}
+      />
+
+      <LogDsaModal
+        open={dsaOpen}
+        onClose={() => {
+          setDsaOpen(false);
+          setEditingDsa(null);
+        }}
+        initialProblem={editingDsa}
+        dropdowns={roadmap.dropdowns}
+        setState={setState}
+      />
+
+      <AddResourceModal
+        open={resourceOpen}
+        onClose={() => {
+          setResourceOpen(false);
+          setEditingResource(null);
+        }}
+        initialResource={editingResource}
+        dropdowns={roadmap.dropdowns}
+        setState={setState}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        state={state}
+        setState={setState}
+      />
+    </div>
+  );
+}
