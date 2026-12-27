@@ -14,6 +14,7 @@ const EMPTY = {
   weeklyReviews: {},
   career: {},
   customResources: [],
+  customProjects: [],
   sidebarCollapsed: false,
   theme: 'dark',
 };

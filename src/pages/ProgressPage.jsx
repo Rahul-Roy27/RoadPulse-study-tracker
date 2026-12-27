@@ -102,10 +102,10 @@ export function ProgressPage({ roadmap, state }) {
     const dsaSolvedWithDate = (state.dsaProblems || []).filter(
       (p) => p.status === 'Solved' && p.dateSolved
     ).length;
-    const shippedProject = (projects || []).some((p) => {
-      const merged = { ...p, ...(state.projectProgress?.[p.id] || {}) };
-      return merged.status === 'Completed' && Boolean((merged.githubUrl || '').trim());
-    });
+    const shippedProject = [
+      ...(projects || []).map((p) => ({ ...p, ...(state.projectProgress?.[p.id] || {}) })),
+      ...(state.customProjects || []),
+    ].some((merged) => merged.status === 'Completed' && Boolean((merged.githubUrl || '').trim()));
     const direction = state.career?.capstoneDirection || state.career?.direction || '';
     const decisionLocked = Boolean(direction && direction !== 'Undecided / Pending');
 

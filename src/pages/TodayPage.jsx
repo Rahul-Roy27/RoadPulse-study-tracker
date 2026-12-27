@@ -48,9 +48,13 @@ export function TodayPage({
   const s = streak(items);
 
   const dsaSolved = state.dsaProblems.filter((p) => p.status === 'Solved').length;
-  const projectsShipped = projects.filter(
-    (p) => (state.projectProgress?.[p.id]?.status || p.status) === 'Completed'
-  ).length;
+  const customProjects = state.customProjects || [];
+  const allProjectsCount = projects.length + customProjects.length;
+  const projectsShipped =
+    projects.filter(
+      (p) => (state.projectProgress?.[p.id]?.status || p.status) === 'Completed'
+    ).length +
+    customProjects.filter((p) => p.status === 'Completed').length;
   const internshipsApplied = (state.internships || []).filter((i) =>
     ['Applied', 'Assessment', 'Interview', 'Offer', 'Rejected', 'No Response'].includes(i.status)
   ).length;
@@ -258,7 +262,7 @@ export function TodayPage({
                 </div>
                 <div className="totals-row">
                   <span>Projects shipped (GitHub)</span>
-                  <strong>{projectsShipped} / {projects.length}</strong>
+                  <strong>{projectsShipped} / {allProjectsCount}</strong>
                 </div>
                 <div className="totals-row">
                   <span>Internships applied</span>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircleIcon } from '../components/ui/Icons.jsx';
+import { DatePicker } from '../components/ui/DatePicker.jsx';
 import { Select } from '../components/ui/Select.jsx';
 import { day, getCurrentWeek } from '../lib/dates.js';
 import { batchReveal, gsap, staggerEnter, useGsapScope, withMotion } from '../lib/motion.js';
@@ -174,6 +175,7 @@ export function LogFocusPage({ roadmap, state, setState }) {
   const handleSaveSession = (e) => {
     e.preventDefault();
     const actual = Number(actualHours);
+    const sessionDate = date || day();
     if (!mainTask.trim() || !actual || actual <= 0) return;
 
     const matchedTask =
@@ -181,7 +183,7 @@ export function LogFocusPage({ roadmap, state, setState }) {
         (t) => t.topic.toLowerCase() === mainTask.trim().toLowerCase()
       ) || null;
     const weekByDate =
-      weeks.findLast((w) => w.start <= date) || getCurrentWeek(weeks);
+      weeks.findLast((w) => w.start <= sessionDate) || getCurrentWeek(weeks);
 
     appendStudySession(setState, {
       task: matchedTask,
@@ -191,7 +193,7 @@ export function LogFocusPage({ roadmap, state, setState }) {
       plannedHours: Number(plannedHours) || 0,
       hours: actual,
       status,
-      date,
+      date: sessionDate,
       interruptionNotes: interruptionNotes.trim(),
       notes: notes.trim(),
     });
@@ -289,15 +291,10 @@ export function LogFocusPage({ roadmap, state, setState }) {
 
           <form onSubmit={handleSaveSession} className="lf-form">
             <div className="form-row-2">
-              <label className="field">
+              <div className="field">
                 <span>Date</span>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  required
-                />
-              </label>
+                <DatePicker ariaLabel="Session date" value={date} onChange={setDate} required />
+              </div>
 
               <div className="field">
                 <span>Learning Track</span>

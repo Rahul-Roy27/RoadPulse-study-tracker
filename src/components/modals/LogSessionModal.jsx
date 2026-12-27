@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { day } from '../../lib/dates.js';
 import { appendStudySession, updateStudySession } from '../../lib/store.js';
+import { DatePicker } from '../ui/DatePicker.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
 
@@ -39,17 +40,18 @@ export function LogSessionModal({
   const handleSubmit = (e) => {
     e.preventDefault();
     const h = Number(hours);
+    const sessionDate = date || day();
     if (!h || h <= 0) return;
     if (isEdit) {
       updateStudySession(setState, initialSession, {
         taskTopic: customTopic.trim() || initialSession.taskTopic,
-        date,
+        date: sessionDate,
         hours: h,
         notes: notes.trim(),
       });
     } else {
       const task = weekTasks.find((x) => x.id === taskId) || initialTask;
-      appendStudySession(setState, { task, hours: h, date, notes: notes.trim() });
+      appendStudySession(setState, { task, hours: h, date: sessionDate, notes: notes.trim() });
     }
     onClose();
   };
@@ -89,10 +91,10 @@ export function LogSessionModal({
         )}
 
         <div className="form-row-2">
-          <label className="field">
+          <div className="field">
             <span>Date</span>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </label>
+            <DatePicker ariaLabel="Session date" value={date} onChange={setDate} required />
+          </div>
           <label className="field">
             <span>Actual Hours</span>
             <input

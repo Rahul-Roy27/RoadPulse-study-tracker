@@ -187,7 +187,7 @@
       "task": "Practice 15 essential terminal commands and push your Week 1 scripts to a clean GitHub repo",
       "exercises": "Create a branch, make a commit, open a PR, and merge it into main",
       "deliverables": "GitHub repo with .gitignore & README",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Repository live on GitHub with at least 5 meaningful commits",
       "priority": "High",
       "notes": "Commit small changes daily"
@@ -202,7 +202,7 @@
       "task": "Refactor earlier scripts into modular functions and debug 3 intentional bugs using breakpoints",
       "exercises": "Write a reusable input-validation helper module",
       "deliverables": "Refactored modular Python scripts",
-      "hours": 2.0,
+      "hours": 2,
       "done": "All scripts use functions and pass manual edge-case tests",
       "priority": "Medium",
       "notes": "Avoid writing giant single-block scripts"
@@ -217,7 +217,7 @@
       "task": "Complete 4 DSA sessions (30–45m each) covering basic array patterns in C++",
       "exercises": "Solve 5–6 Easy Array problems on LeetCode/GFG and log mistakes",
       "deliverables": "Logged entries in DSA Progress sheet",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Problems solved independently or revised with complexity noted",
       "priority": "High",
       "notes": "Focus on understanding, not speed"
@@ -262,7 +262,7 @@
       "task": "Add robust try/except error handling and organize code into a clean multi-file package",
       "exercises": "Generate requirements.txt inside venv and test reinstalling dependencies",
       "deliverables": "Clean package structure + requirements.txt",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Invalid inputs show friendly error messages instead of crashing",
       "priority": "Medium",
       "notes": "Never use bare except:"
@@ -277,7 +277,7 @@
       "task": "Complete 4 DSA sessions on String manipulation and Hashing basics",
       "exercises": "Solve 5–6 Easy/Medium String & Hashing problems and record patterns",
       "deliverables": "DSA Progress updated + 2 revisions",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can explain hash map time complexity and solve anagram/subarray basics",
       "priority": "High",
       "notes": "Revisit 2 problems from Week 1"
@@ -292,7 +292,7 @@
       "task": "Design 2 small classes with clean methods and type hints (e.g., Task and TaskManager)",
       "exercises": "Convert a dictionary-based script into an OOP-structured Python program",
       "deliverables": "OOP exercises in GitHub repo",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Code uses classes naturally without over-engineering",
       "priority": "High",
       "notes": "Keep OOP practical, not academic"
@@ -322,7 +322,7 @@
       "task": "Scope and build core features of your January Python CLI/Automation project",
       "exercises": "Implement data ingestion (CSV/JSON) and core processing classes",
       "deliverables": "Working prototype on GitHub branch",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Core workflow runs end-to-end on sample data",
       "priority": "High",
       "notes": "Keep scope small and finishable"
@@ -337,7 +337,7 @@
       "task": "Complete 4 DSA sessions on Sorting and Binary Search templates in C++",
       "exercises": "Solve 5–6 Binary Search problems (lower/upper bound, rotated array)",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can write bug-free binary search without infinite loops",
       "priority": "High",
       "notes": "Track boundary condition mistakes"
@@ -352,7 +352,7 @@
       "task": "Add error handling, logging, and clean CLI output to the January Python project",
       "exercises": "Test project with malformed CSV/JSON inputs to verify graceful failure",
       "deliverables": "Stable v1.0 code pushed to main",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Zero crashes on invalid inputs; clean modular folder structure",
       "priority": "High",
       "notes": "Check code readability"
@@ -397,7 +397,7 @@
       "task": "Complete 4 DSA sessions on Recursion fundamentals and revision",
       "exercises": "Solve 5 Recursion problems and revise 3 tricky January problems",
       "deliverables": "DSA Progress + Jan revision done",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can trace recursion stack on paper before coding",
       "priority": "High",
       "notes": "Prioritise revision over raw count"
@@ -412,7 +412,7 @@
       "task": "Install PostgreSQL locally (or use pgAdmin/psql) and complete SQLBolt lessons 1–8",
       "exercises": "Create a 3-table schema (users, orders, products) and run 15 queries",
       "deliverables": "Local PostgreSQL DB + SQL scripts",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can write clean filtering/sorting queries and explain PK/FK",
       "priority": "High",
       "notes": "SQL is mandatory for both AI & DE"
@@ -427,7 +427,7 @@
       "task": "Complete SQLBolt joins/aggregations and write 10 multi-table join queries",
       "exercises": "Answer 5 business questions (top products, monthly revenue) using SQL",
       "deliverables": "10+ SQL join queries saved to repo",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can explain INNER vs LEFT JOIN and debug duplicate join rows",
       "priority": "High",
       "notes": "Practice on realistic messy tables"
@@ -457,7 +457,7 @@
       "task": "Complete 4 DSA sessions on Linked Lists in C++",
       "exercises": "Solve 5 Linked List problems (reverse, detect cycle, merge sorted)",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can manipulate pointers cleanly without segfaults",
       "priority": "High",
       "notes": "Draw pointer transitions on paper"
@@ -472,7 +472,7 @@
       "task": "Write 8 queries using CTEs and window functions on your PostgreSQL dataset",
       "exercises": "Rank top 3 items per category and compute running totals in SQL",
       "deliverables": "Advanced SQL practice file",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can write readable CTEs and basic OVER(PARTITION BY ...) queries",
       "priority": "High",
       "notes": "Window functions appear in most interviews"
@@ -502,7 +502,7 @@
       "task": "Write a reusable Pandas cleaning module that validates and cleans raw CSV data",
       "exercises": "Compute summary stats and export a clean dataset ready for DB loading",
       "deliverables": "data_cleaner.py module",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Cleaning script handles nulls, bad types, and duplicates reproducibly",
       "priority": "Medium",
       "notes": "Log how many rows were cleaned/dropped"
@@ -517,7 +517,7 @@
       "task": "Complete 4 DSA sessions on Stacks & Queues",
       "exercises": "Solve 5 Stack/Queue problems (next greater element, min stack)",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Understand LIFO/FIFO patterns and monotonic stack intuition",
       "priority": "High",
       "notes": "Revise 2 Linked List problems"
@@ -532,7 +532,7 @@
       "task": "Call 2 public REST APIs using Python requests and inspect JSON responses",
       "exercises": "Write a script that fetches API data, handles timeouts, and saves JSON",
       "deliverables": "API client script",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Can explain 200/201/400/404/500 codes and parse nested JSON",
       "priority": "High",
       "notes": "Essential for both AI APIs & DE ingestion"
@@ -547,7 +547,7 @@
       "task": "Build a 4-endpoint async FastAPI service with Pydantic validation and one SSE streaming route",
       "exercises": "Test all endpoints via /docs (Swagger UI) and curl/Postman, including async concurrent calls",
       "deliverables": "Async FastAPI app running locally",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Async FastAPI server runs cleanly with validated JSON payloads and working SSE streaming",
       "priority": "High",
       "notes": "Useful for both AI streaming APIs and async DE ingestion"
@@ -577,7 +577,7 @@
       "task": "Complete 4 DSA sessions on Backtracking fundamentals",
       "exercises": "Solve 4–5 classic Backtracking problems in C++",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can implement choose/explore/unchoose template cleanly",
       "priority": "Medium",
       "notes": "Keep scope to core patterns"
@@ -622,7 +622,7 @@
       "task": "Write a 10-line summary of what felt natural vs difficult in February",
       "exercises": "Fix 1–2 small bugs or rough edges in your Feb repository",
       "deliverables": "Feb milestone review completed",
-      "hours": 1.0,
+      "hours": 1,
       "done": "Ready to explore Applied AI and Data Engineering in March",
       "priority": "Medium",
       "notes": "Do not skip reflection"
@@ -637,7 +637,7 @@
       "task": "Complete 4 DSA sessions on Binary Trees in C++",
       "exercises": "Solve 5 Tree traversal & depth problems",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Comfortable with both recursive DFS and queue-based BFS",
       "priority": "High",
       "notes": "Trees are very common in interviews"
@@ -652,7 +652,7 @@
       "task": "Make structured LLM API calls in Python and test temperature/system prompt effects",
       "exercises": "Build a small prompt-testing script comparing 3 prompt templates on sample inputs",
       "deliverables": "LLM API experiments in GitHub",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Understand tokens, context limits, JSON outputs, and API error handling",
       "priority": "High",
       "notes": "Use free-tier APIs (e.g., Gemini/Groq)"
@@ -682,7 +682,7 @@
       "task": "Extract text from a sample PDF and test 2 chunking sizes to see retrieval quality",
       "exercises": "Log retrieved chunks alongside page numbers for citation tracking",
       "deliverables": "PDF chunking prototype",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Chunk metadata preserves source filename and page number",
       "priority": "Medium",
       "notes": "Keep architecture simple and readable"
@@ -697,7 +697,7 @@
       "task": "Complete 4 DSA sessions on BSTs and Tree revision",
       "exercises": "Solve 5 BST problems in C++",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can leverage BST sorted property to achieve O(h) operations",
       "priority": "Medium",
       "notes": "Revise 2 Binary Tree problems"
@@ -742,7 +742,7 @@
       "task": "Fill in the Applied AI rows of the Career Exploration sheet with honest evidence",
       "exercises": "Review 5 real Applied AI intern job descriptions to compare required skills",
       "deliverables": "Career Exploration (AI part) filled",
-      "hours": 1.0,
+      "hours": 1,
       "done": "Evidence-based notes recorded while experience is fresh",
       "priority": "Medium",
       "notes": "Avoid hype bias"
@@ -757,7 +757,7 @@
       "task": "Complete 4 DSA sessions on Heaps",
       "exercises": "Solve 4–5 Heap problems (Kth largest, top K frequent)",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Know when to use a heap vs sorting",
       "priority": "Medium",
       "notes": "Keep sessions 30–45 mins"
@@ -787,7 +787,7 @@
       "task": "Implement transform.py + load.py to load clean records into PostgreSQL using idempotent upserts",
       "exercises": "Execute the pipeline twice on the same batch and verify zero duplicate rows exist in PostgreSQL",
       "deliverables": "Idempotent PostgreSQL loader scripts",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Repeated pipeline runs produce identical row counts and pass SQL uniqueness checks",
       "priority": "High",
       "notes": "Test idempotency explicitly—top fresher DE question"
@@ -802,7 +802,7 @@
       "task": "Automate Extract -> Validate -> Transform -> Load into one runnable command with summary report and push to GitHub",
       "exercises": "Clone repo fresh, run pipeline end-to-end on sample data, and document row counts & schema in README",
       "deliverables": "Shipped ETL Mini-Project (Project 4)",
-      "hours": 2.0,
+      "hours": 2,
       "done": "One command runs the full ETL pipeline and produces a clear load/reject summary report",
       "priority": "High",
       "notes": "Update Project Tracker row 11"
@@ -817,7 +817,7 @@
       "task": "Complete 4 DSA sessions on Graph basics in C++",
       "exercises": "Solve 4–5 foundational Graph problems (number of islands, BFS/DFS)",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can represent a graph and write BFS/DFS without referencing notes",
       "priority": "High",
       "notes": "Focus on core traversals first"
@@ -832,7 +832,7 @@
       "task": "Write a pure Python while True tool-calling agent loop (no framework) with PostgreSQL lookup + calculator tools",
       "exercises": "Trace 5 multi-step queries (including 1 bad tool call) and confirm graceful recovery & step-limit exit",
       "deliverables": "Raw Python tool-calling agent script",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Agent selects tools, executes multi-step loops, enforces max steps, and handles invalid inputs",
       "priority": "High",
       "notes": "Always build a raw loop BEFORE using frameworks"
@@ -862,7 +862,7 @@
       "task": "Complete Career Exploration for both tracks and pick April Capstone emphasis (Balanced, AI-leaning, or DE-leaning)",
       "exercises": "Note recurring JD keywords from real AI Engineer & Data Engineer postings to weave into Weeks 13–16",
       "deliverables": "Completed Hybrid Capstone Decision",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Clear dual-track Capstone problem chosen (avoid generic resume screeners)",
       "priority": "High",
       "notes": "e.g., Support Triage, Compliance Docs, or E-com Analytics Copilot"
@@ -877,7 +877,7 @@
       "task": "Complete 4 DSA sessions: 2 Graph problems + 2 revision sessions from Jan–Mar",
       "exercises": "Re-solve 4 previously difficult problems from your revision queue",
       "deliverables": "Q1 DSA revision complete",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Noticeably faster and cleaner on previously missed patterns",
       "priority": "High",
       "notes": "Consolidate before April"
@@ -892,7 +892,7 @@
       "task": "Build 2 drills: (1) small dbt/Airflow DAG scheduling a Postgres transform; (2) BM25 + vector hybrid search with reranking",
       "exercises": "Compare top-k retrieval recall before vs. after hybrid search + reranking on 10 sample queries",
       "deliverables": "Airflow/dbt + Hybrid RAG drill scripts",
-      "hours": 4.0,
+      "hours": 4,
       "done": "Can explain TaskFlow DAGs/dbt testing AND why hybrid search + reranking beats vector-only RAG",
       "priority": "High",
       "notes": "Keep dbt local with Postgres or DuckDB—zero cloud bills"
@@ -937,7 +937,7 @@
       "task": "Complete 4 DSA sessions introducing 1D Dynamic Programming in C++",
       "exercises": "Solve 4–5 foundational 1D DP problems",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can convert a basic recursive solution into memoized DP",
       "priority": "Medium",
       "notes": "Focus only on core DP patterns"
@@ -982,7 +982,7 @@
       "task": "Complete 4 DSA sessions on basic 2D DP & revision",
       "exercises": "Solve 3–4 classic 2D DP problems and revise 2 Graph problems",
       "deliverables": "DSA Progress updated",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Understand state definition and transition table",
       "priority": "Medium",
       "notes": "Skip obscure hard DP problems"
@@ -997,7 +997,7 @@
       "task": "Connect scheduled pipeline refresh + async FastAPI SSE endpoints + Langfuse multi-step tracing + simple status/chat UI",
       "exercises": "Trigger a scheduled run and inspect a multi-step agent trace in Langfuse (latency, tokens, tool calls)",
       "deliverables": "Orchestrated Async AI app + traces",
-      "hours": 4.0,
+      "hours": 4,
       "done": "Scheduled ingestion runs cleanly; API streams tokens via SSE and logs traces to Langfuse",
       "priority": "High",
       "notes": "Capture Langfuse trace + DAG screenshot for README"
@@ -1012,7 +1012,7 @@
       "task": "Containerize the Hybrid Capstone with Dockerfile + docker-compose.yml and verify clean one-command boot",
       "exercises": "Spin up the full stack from a clean shell with env vars and verify /health + database persistence",
       "deliverables": "Dockerized Hybrid Capstone stack",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Entire Data + AI stack boots via docker compose up with zero hardcoded credentials",
       "priority": "High",
       "notes": "Huge differentiator for both AI and DE internships"
@@ -1072,7 +1072,7 @@
       "task": "Write a flagship README covering both the DE pipeline and AI agent stack + eval tables; post your demo on LinkedIn & X",
       "exercises": "Tag GitHub release v1.0, update Project & Skills Trackers, and share 1 crisp build-in-public post",
       "deliverables": "Completed Capstone + Public Demo Post",
-      "hours": 3.0,
+      "hours": 3,
       "done": "README clearly explains pipeline idempotency, schema design, hybrid RAG, MCP & eval trade-offs",
       "priority": "High",
       "notes": "Mention both data reliability and eval numbers in your post"
@@ -1117,7 +1117,7 @@
       "task": "Audit GitHub profile: pin Postgres/FastAPI App, RAG App, ETL Pipeline, Agent+MCP, and Flagship Hybrid Capstone",
       "exercises": "Verify every pinned repo has a working install guide, sample output/GIF, and clear role highlights",
       "deliverables": "Polished Dual-Track GitHub profile",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Both AI and DE hiring managers spot relevant production code within 10 seconds",
       "priority": "High",
       "notes": "Remove or archive empty/abandoned scratch repos"
@@ -1132,7 +1132,7 @@
       "task": "Refine both AI Resume v2 and DE Resume v2 with real Capstone metrics and apply to 10–12 relevant openings",
       "exercises": "Double-check ATS readability and confirm GitHub/demo links open without login issues",
       "deliverables": "AI & DE Resume v2 + 10–12 apps",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Both resumes show concrete numbers and verified deployed/GitHub links",
       "priority": "High",
       "notes": "Track response rate by resume version"
@@ -1147,7 +1147,7 @@
       "task": "Revise core CS + backend concepts plus SQL query optimization and indexing basics",
       "exercises": "Solve 5 timed SQL window-function/CTE problems and explain 1 async FastAPI bug you fixed",
       "deliverables": "Core tech + SQL prep notes",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Comfortable answering Python, SQL, and REST questions live without notes",
       "priority": "High",
       "notes": "SQL depth serves BOTH DE interviews and AI data tooling"
@@ -1177,7 +1177,7 @@
       "task": "Practice 3-minute and 10-minute verbal walkthroughs of your April Capstone & Feb project",
       "exercises": "Record yourself explaining your Capstone architecture and critique clarity",
       "deliverables": "Confident project walkthroughs",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can defend every library, schema, and design choice naturally",
       "priority": "High",
       "notes": "Most internship interviews focus here"
@@ -1192,7 +1192,7 @@
       "task": "Prepare concise, project-backed answers for 15 AI Engineer + 15 Data Engineer technical interview questions",
       "exercises": "Practice whiteboarding your Data-to-Agentic-RAG architecture from either a DE angle or an AI angle",
       "deliverables": "Dual-Track AI + DE Q&A sheet ready",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Can pivot answers seamlessly depending on whether the interviewer is AI or DE",
       "priority": "High",
       "notes": "Back every concept with numbers from your Capstone & ETL repo"
@@ -1237,7 +1237,7 @@
       "task": "Complete 2 mock interviews (with a peer, mentor, or timed self-recording)",
       "exercises": "Write down top 3 weaknesses from mocks and drill them immediately",
       "deliverables": "2 mock interviews completed",
-      "hours": 3.0,
+      "hours": 3,
       "done": "Noticeable improvement in structured communication",
       "priority": "High",
       "notes": "Practice debugging aloud"
@@ -1282,7 +1282,7 @@
       "task": "Complete 3 DSA sessions revising your personal 'must-review' list",
       "exercises": "Solve 3–4 problems explaining brute-force -> optimal step-by-step",
       "deliverables": "DSA Progress updated",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Confident articulating optimal approach clearly",
       "priority": "Medium",
       "notes": "Do not cram new hard topics"
@@ -1327,7 +1327,7 @@
       "task": "Complete Week 20 Review, update final Skills Tracker levels, and plan next 3 months",
       "exercises": "Document 3 biggest wins and 3 areas to grow during your internship",
       "deliverables": "5-Month Retrospective complete",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Clear record of real, verified engineering progress",
       "priority": "Medium",
       "notes": "Celebrate real consistency"
@@ -1342,7 +1342,7 @@
       "task": "Complete 2–3 light 30-min DSA sessions revising core array/string/tree patterns",
       "exercises": "Review complexity notes and mistake log before interviews",
       "deliverables": "DSA maintenance complete",
-      "hours": 2.0,
+      "hours": 2,
       "done": "Sharp and rested for interviews",
       "priority": "Medium",
       "notes": "Rest before interviews matters"
@@ -2116,6 +2116,98 @@
       "Balanced Hybrid (AI + DE Capstone)",
       "AI-Leaning Hybrid Capstone",
       "DE-Leaning Hybrid Capstone"
+    ]
+  },
+  "career": {
+    "exploration": [
+      {
+        "id": "ce_1",
+        "track": "Applied AI & Agents",
+        "skill": "LLM APIs & Prompting",
+        "topic": "System/user prompts, tokens, temperature, JSON outputs",
+        "resource": "Hugging Face LLM Course",
+        "task": "Compare 3 prompt templates via Python API",
+        "miniProject": "PDF Q&A RAG App"
+      },
+      {
+        "id": "ce_2",
+        "track": "Applied AI & Agents",
+        "skill": "Embeddings & RAG Pipeline",
+        "topic": "Sentence Transformers, ChromaDB, chunking, cited answers",
+        "resource": "ChromaDB Official Docs",
+        "task": "Build cited PDF Q&A app + 10-query test",
+        "miniProject": "PDF Q&A RAG App"
+      },
+      {
+        "id": "ce_3",
+        "track": "Applied AI & Agents",
+        "skill": "Tool Calling, Agents & MCP",
+        "topic": "Raw while True loop, LangGraph/PydanticAI, custom MCP server",
+        "resource": "LangGraph / PydanticAI / MCP Docs",
+        "task": "Expose Postgres tools via MCP to stateful agent",
+        "miniProject": "Agent + MCP Mini-App"
+      },
+      {
+        "id": "ce_4",
+        "track": "Data Engineering",
+        "skill": "ETL/ELT & Ingestion",
+        "topic": "Batch pipelines, API/CSV extraction, schema design",
+        "resource": "DE Zoomcamp / Docs",
+        "task": "Build modular extract.py for messy API/CSV",
+        "miniProject": "Automated ETL Pipeline"
+      },
+      {
+        "id": "ce_5",
+        "track": "Data Engineering",
+        "skill": "Data Validation & Quality",
+        "topic": "Null/type/range checks, bad-row quarantine, logging",
+        "resource": "Pandas & Python Docs",
+        "task": "Test validation script on corrupted data",
+        "miniProject": "Automated ETL Pipeline"
+      },
+      {
+        "id": "ce_6",
+        "track": "Data Engineering",
+        "skill": "PostgreSQL Upsert & Modelling",
+        "topic": "Star/normalized tables, idempotent upserts, CLI report",
+        "resource": "PostgreSQL Official Docs",
+        "task": "Verify repeated runs create zero duplicates",
+        "miniProject": "Automated ETL Pipeline"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "crit_1",
+        "label": "1. Personal interest in the subject matter"
+      },
+      {
+        "id": "crit_2",
+        "label": "2. Manageability of learning difficulty (5 = very manageable)"
+      },
+      {
+        "id": "crit_3",
+        "label": "3. Depth of conceptual understanding achieved"
+      },
+      {
+        "id": "crit_4",
+        "label": "4. Enjoyment while building & debugging the mini-project"
+      },
+      {
+        "id": "crit_5",
+        "label": "5. Ability to work independently without constant hand-holding"
+      },
+      {
+        "id": "crit_6",
+        "label": "6. Availability of relevant paid internships in India (₹15k+)"
+      },
+      {
+        "id": "crit_7",
+        "label": "7. Alignment with skills required by actual job descriptions"
+      },
+      {
+        "id": "crit_8",
+        "label": "8. Long-term career growth & pivot flexibility"
+      }
     ]
   }
 }

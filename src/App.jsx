@@ -1,21 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AmbientBackground } from './components/AmbientBackground/AmbientBackground.jsx';
-import { MenuIcon } from './components/ui/Icons.jsx';
+import { MobileBottomNav } from './components/layout/MobileBottomNav.jsx';
+import { BrandLogoIcon } from './components/ui/Icons.jsx';
 import { AddResourceModal } from './components/modals/AddResourceModal.jsx';
+import { EditProjectModal } from './components/modals/EditProjectModal.jsx';
+import { EditSkillModal } from './components/modals/EditSkillModal.jsx';
 import { FocusTimerModal } from './components/modals/FocusTimerModal.jsx';
+import { InternshipModal } from './components/modals/InternshipModal.jsx';
 import { LogDsaModal } from './components/modals/LogDsaModal.jsx';
 import { LogSessionModal } from './components/modals/LogSessionModal.jsx';
 import { SettingsModal } from './components/modals/SettingsModal.jsx';
 import { TaskDetailModal } from './components/modals/TaskDetailModal.jsx';
 import { Sidebar } from './components/layout/Sidebar.jsx';
 import roadmap from './data/roadmap.json';
+import { CareerPage } from './pages/CareerPage.jsx';
 import { DsaPage } from './pages/DsaPage.jsx';
 import { HistoryPage } from './pages/HistoryPage.jsx';
+import { InternshipsPage } from './pages/InternshipsPage.jsx';
 import { LogFocusPage } from './pages/LogFocusPage.jsx';
 import { ProgressPage } from './pages/ProgressPage.jsx';
+import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { ResourcesPage } from './pages/ResourcesPage.jsx';
 import { RoadmapPage } from './pages/RoadmapPage.jsx';
+import { SkillsPage } from './pages/SkillsPage.jsx';
 import { TodayPage } from './pages/TodayPage.jsx';
 import { WeeklyReviewPage } from './pages/WeeklyReviewPage.jsx';
 import { getCurrentWeek } from './lib/dates.js';
@@ -40,6 +48,11 @@ export default function App() {
   const [editingDsa, setEditingDsa] = useState(null);
   const [resourceOpen, setResourceOpen] = useState(false);
   const [editingResource, setEditingResource] = useState(null);
+  const [projectOpen, setProjectOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const [editingSkill, setEditingSkill] = useState(null);
+  const [internshipOpen, setInternshipOpen] = useState(false);
+  const [editingInternship, setEditingInternship] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const currentW = useMemo(() => getCurrentWeek(roadmap.weeks), []);
@@ -154,15 +167,12 @@ export default function App() {
     <div ref={shellRef} className="app-shell">
       <AmbientBackground theme={state.theme || 'dark'} />
       <div className="mobile-topbar">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Open menu"
-          onClick={() => setMobileOpen(true)}
-        >
-          <MenuIcon />
-        </button>
-        <span className="mobile-brand">RoadPulse</span>
+        <div className="mobile-brand-wrap">
+          <span className="mobile-brand-mark">
+            <BrandLogoIcon />
+          </span>
+          <span className="mobile-brand">RoadPulse</span>
+        </div>
         <span className="week-pill">W{currentW.n}/20</span>
       </div>
 
@@ -216,6 +226,41 @@ export default function App() {
                 setDsaOpen(true);
               }}
             />
+          ) : tab === 'Projects' ? (
+            <ProjectsPage
+              roadmap={roadmap}
+              state={state}
+              onAddProject={() => {
+                setEditingProject(null);
+                setProjectOpen(true);
+              }}
+              onEditProject={(p) => {
+                setEditingProject(p);
+                setProjectOpen(true);
+              }}
+            />
+          ) : tab === 'Career' ? (
+            <CareerPage roadmap={roadmap} state={state} setState={setState} />
+          ) : tab === 'Skills' ? (
+            <SkillsPage
+              roadmap={roadmap}
+              state={state}
+              onEditSkill={(sk) => setEditingSkill(sk)}
+            />
+          ) : tab === 'Internships' ? (
+            <InternshipsPage
+              roadmap={roadmap}
+              state={state}
+              setState={setState}
+              onAddApplication={() => {
+                setEditingInternship(null);
+                setInternshipOpen(true);
+              }}
+              onEditApplication={(item) => {
+                setEditingInternship(item);
+                setInternshipOpen(true);
+              }}
+            />
           ) : tab === 'Resources' ? (
             <ResourcesPage
               roadmap={roadmap}
@@ -267,6 +312,16 @@ export default function App() {
           )}
         </div>
       </main>
+
+      <MobileBottomNav
+        activeTab={tab}
+        mobileOpen={mobileOpen}
+        onSelectTab={(nextTab) => {
+          setTab(nextTab);
+          setMobileOpen(false);
+        }}
+        onToggleMore={() => setMobileOpen((o) => !o)}
+      />
 
       <TaskDetailModal
         task={detailTask}
@@ -324,6 +379,37 @@ export default function App() {
           setEditingResource(null);
         }}
         initialResource={editingResource}
+        dropdowns={roadmap.dropdowns}
+        setState={setState}
+      />
+
+      <EditProjectModal
+        open={projectOpen}
+        project={editingProject}
+        saved={editingProject && !editingProject.isCustom ? state.projectProgress?.[editingProject.id] : null}
+        dropdowns={roadmap.dropdowns}
+        onClose={() => {
+          setProjectOpen(false);
+          setEditingProject(null);
+        }}
+        setState={setState}
+      />
+
+      <EditSkillModal
+        skill={editingSkill}
+        saved={editingSkill ? state.skillProgress?.[editingSkill.id] : null}
+        dropdowns={roadmap.dropdowns}
+        onClose={() => setEditingSkill(null)}
+        setState={setState}
+      />
+
+      <InternshipModal
+        open={internshipOpen}
+        onClose={() => {
+          setInternshipOpen(false);
+          setEditingInternship(null);
+        }}
+        initialItem={editingInternship}
         dropdowns={roadmap.dropdowns}
         setState={setState}
       />

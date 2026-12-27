@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { day, uid } from '../../lib/dates.js';
+import { DatePicker } from '../ui/DatePicker.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
 
@@ -161,22 +162,22 @@ export function LogDsaModal({ open, onClose, initialProblem, dropdowns, setState
         </div>
 
         <div className="form-row-2">
-          <label className="field">
+          <div className="field">
             <span>Date Attempted</span>
-            <input
-              type="date"
+            <DatePicker
+              ariaLabel="Date Attempted"
               value={dateAttempted}
-              onChange={(e) => setDateAttempted(e.target.value)}
+              onChange={setDateAttempted}
             />
-          </label>
-          <label className="field">
+          </div>
+          <div className="field">
             <span>Date Solved</span>
-            <input
-              type="date"
+            <DatePicker
+              ariaLabel="Date Solved"
               value={dateSolved}
-              onChange={(e) => setDateSolved(e.target.value)}
+              onChange={setDateSolved}
             />
-          </label>
+          </div>
         </div>
 
         <div className="form-row-2">
