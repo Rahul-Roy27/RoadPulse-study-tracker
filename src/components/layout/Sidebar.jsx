@@ -178,7 +178,7 @@ export function Sidebar({
           <button
             type="button"
             className="theme-toggle-btn"
-            onClick={onToggleTheme}
+            onClick={(e) => onToggleTheme(e)}
             aria-label={themeLabel}
             title={collapsed ? undefined : 'Toggle light/dark theme (T)'}
             {...tooltipHandlers({ label: themeLabel, kbd: 'T' })}
