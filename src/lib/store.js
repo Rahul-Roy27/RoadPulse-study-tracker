@@ -14,6 +14,7 @@ const EMPTY = {
   weeklyReviews: {},
   career: {},
   customResources: [],
+  sidebarCollapsed: false,
   theme: 'dark',
 };
 
@@ -105,6 +106,52 @@ export function appendStudySession(
           notes,
         },
       ],
+      taskProgress: nextProgress,
+    };
+  });
+}
+
+export function updateStudySession(setState, prevSession, patch) {
+  const newHours = Number(patch.hours);
+  if (!prevSession || !newHours || newHours <= 0) return;
+  const delta = Number((newHours - (Number(prevSession.hours) || 0)).toFixed(2));
+
+  setState((s) => {
+    const nextProgress = { ...s.taskProgress };
+    if (prevSession.taskId && nextProgress[prevSession.taskId] && delta !== 0) {
+      const tp = nextProgress[prevSession.taskId];
+      nextProgress[prevSession.taskId] = {
+        ...tp,
+        actualHours: Math.max(0, Number(((tp.actualHours || 0) + delta).toFixed(2))),
+      };
+    }
+    return {
+      ...s,
+      sessions: s.sessions.map((x) =>
+        x.id === prevSession.id ? { ...x, ...patch, hours: newHours } : x
+      ),
+      taskProgress: nextProgress,
+    };
+  });
+}
+
+export function deleteStudySession(setState, session) {
+  if (!session) return;
+  setState((s) => {
+    const nextProgress = { ...s.taskProgress };
+    if (session.taskId && nextProgress[session.taskId]) {
+      const prev = nextProgress[session.taskId];
+      nextProgress[session.taskId] = {
+        ...prev,
+        actualHours: Math.max(
+          0,
+          Number(((prev.actualHours || 0) - (Number(session.hours) || 0)).toFixed(2))
+        ),
+      };
+    }
+    return {
+      ...s,
+      sessions: s.sessions.filter((x) => x.id !== session.id),
       taskProgress: nextProgress,
     };
   });

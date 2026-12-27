@@ -12,3 +12,28 @@ export const uid = () =>
 
 export const getCurrentWeek = (weeks) =>
   weeks.findLast((w) => w.start <= day()) || weeks[0];
+
+export const HEATMAP_START = '2027-01-10';
+export const HEATMAP_END = '2027-05-31';
+export const HEATMAP_DAY_LABELS = ['Sun', '', 'Tue', '', 'Thu', '', 'Sat'];
+const MONTH_LABELS = new Map([
+  [0, 'Jan'],
+  [4, 'Feb'],
+  [8, 'Mar'],
+  [12, 'Apr'],
+  [16, 'May'],
+]);
+
+export function buildHeatmapWeeks() {
+  const weeks = [];
+  let cursor = HEATMAP_START;
+  for (let col = 0; col < 21; col++) {
+    const days = [];
+    for (let row = 0; row < 7; row++) {
+      days.push(cursor <= HEATMAP_END ? cursor : null);
+      cursor = shift(cursor, 1);
+    }
+    weeks.push({ col, month: MONTH_LABELS.get(col) || '', days });
+  }
+  return weeks;
+}
