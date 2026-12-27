@@ -194,6 +194,7 @@ const SPOTLIGHT_SELECTOR = [
   '.hist-day-card',
   '.wr-panel',
   '.wr-metric-box',
+  '.pb-card:not(.pb-danger-card)',
 ].join(', ');
 
 /**

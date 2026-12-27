@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gsap } from '../../lib/motion.js';
-import { BrandLogoIcon, MenuIcon, MoonIcon, NavIcon, SunIcon } from '../ui/Icons.jsx';
+import { BrandLogoIcon, MenuIcon, MoonIcon, NavIcon, SunIcon, UserIcon } from '../ui/Icons.jsx';
 
 export const NAV_GROUPS = [
   {
@@ -40,7 +40,6 @@ export function Sidebar({
   onToggleTheme,
   collapsed,
   onToggleCollapse,
-  onOpenSettings,
   mobileOpen,
   onCloseMobile,
 }) {
@@ -192,17 +191,14 @@ export function Sidebar({
 
           <button
             type="button"
-            className="nav-item settings-btn"
-            aria-label="Settings and Backup"
-            onClick={() => {
-              hideTooltip();
-              onCloseMobile();
-              onOpenSettings();
-            }}
-            {...tooltipHandlers({ label: 'Settings & Backup' })}
+            className={`nav-item settings-btn ${activeTab === 'Profile' ? 'is-active' : ''}`}
+            aria-label="Profile and Backup"
+            aria-current={activeTab === 'Profile' ? 'page' : undefined}
+            onClick={() => handleSelect('Profile')}
+            {...tooltipHandlers({ label: 'Profile & Backup', active: activeTab === 'Profile' })}
           >
-            <NavIcon name="Skills" />
-            <span className="nav-item-label">Settings &amp; Backup</span>
+            <UserIcon />
+            <span className="nav-item-label">Profile &amp; Backup</span>
           </button>
         </div>
       </aside>

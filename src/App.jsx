@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AmbientBackground } from './components/AmbientBackground/AmbientBackground.jsx';
 import { MobileBottomNav } from './components/layout/MobileBottomNav.jsx';
-import { BrandLogoIcon } from './components/ui/Icons.jsx';
+import { ArrowLeftIcon, BrandLogoIcon } from './components/ui/Icons.jsx';
 import { AddResourceModal } from './components/modals/AddResourceModal.jsx';
 import { EditProjectModal } from './components/modals/EditProjectModal.jsx';
 import { EditSkillModal } from './components/modals/EditSkillModal.jsx';
@@ -10,7 +10,6 @@ import { FocusTimerModal } from './components/modals/FocusTimerModal.jsx';
 import { InternshipModal } from './components/modals/InternshipModal.jsx';
 import { LogDsaModal } from './components/modals/LogDsaModal.jsx';
 import { LogSessionModal } from './components/modals/LogSessionModal.jsx';
-import { SettingsModal } from './components/modals/SettingsModal.jsx';
 import { TaskDetailModal } from './components/modals/TaskDetailModal.jsx';
 import { Sidebar } from './components/layout/Sidebar.jsx';
 import roadmap from './data/roadmap.json';
@@ -19,6 +18,7 @@ import { DsaPage } from './pages/DsaPage.jsx';
 import { HistoryPage } from './pages/HistoryPage.jsx';
 import { InternshipsPage } from './pages/InternshipsPage.jsx';
 import { LogFocusPage } from './pages/LogFocusPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ProgressPage } from './pages/ProgressPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { ResourcesPage } from './pages/ResourcesPage.jsx';
@@ -30,9 +30,26 @@ import { getCurrentWeek } from './lib/dates.js';
 import { bindCursorSpotlight } from './lib/motion.js';
 import { useStore } from './lib/store.js';
 
+const TAB_TITLES = {
+  Today: 'RoadPulse',
+  Roadmap: 'Roadmap',
+  LogFocus: 'Log & Focus',
+  DSA: 'DSA',
+  Resources: 'Resources',
+  Projects: 'Projects',
+  Career: 'Career',
+  Skills: 'Skills',
+  Internships: 'Internships',
+  Progress: 'Progress',
+  History: 'History',
+  WeeklyReview: 'Weekly Review',
+  Profile: 'Profile & Backup',
+};
+
 export default function App() {
   const [state, setState] = useStore();
   const [tab, setTab] = useState('Today');
+  const [tabHistory, setTabHistory] = useState([]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const shellRef = useRef(null);
   const activeTransitionRef = useRef(null);
@@ -53,7 +70,6 @@ export default function App() {
   const [editingSkill, setEditingSkill] = useState(null);
   const [internshipOpen, setInternshipOpen] = useState(false);
   const [editingInternship, setEditingInternship] = useState(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const currentW = useMemo(() => getCurrentWeek(roadmap.weeks), []);
   const weekTasks = useMemo(
@@ -146,6 +162,25 @@ export default function App() {
     setState((s) => ({ ...s, sidebarCollapsed: !s.sidebarCollapsed }));
   };
 
+  const navigateTab = (nextTab) => {
+    if (tab !== nextTab) {
+      setTabHistory((hist) => [...hist.slice(-19), tab]);
+      setTab(nextTab);
+    }
+    setMobileOpen(false);
+  };
+
+  const handleMobileBack = () => {
+    setMobileOpen(false);
+    if (tabHistory.length === 0) {
+      setTab('Today');
+      return;
+    }
+    const prevTab = tabHistory[tabHistory.length - 1];
+    setTabHistory((hist) => hist.slice(0, -1));
+    setTab(prevTab);
+  };
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -168,22 +203,32 @@ export default function App() {
       <AmbientBackground theme={state.theme || 'dark'} />
       <div className="mobile-topbar">
         <div className="mobile-brand-wrap">
-          <span className="mobile-brand-mark">
-            <BrandLogoIcon />
-          </span>
-          <span className="mobile-brand">RoadPulse</span>
+          {tab !== 'Today' ? (
+            <button
+              type="button"
+              className="mobile-back-btn"
+              aria-label="Go back"
+              onClick={handleMobileBack}
+            >
+              <ArrowLeftIcon size={16} />
+            </button>
+          ) : (
+            <span className="mobile-brand-mark">
+              <BrandLogoIcon />
+            </span>
+          )}
+          <span className="mobile-brand">{TAB_TITLES[tab] || 'RoadPulse'}</span>
         </div>
         <span className="week-pill">W{currentW.n}/20</span>
       </div>
 
       <Sidebar
         activeTab={tab}
-        onSelectTab={setTab}
+        onSelectTab={navigateTab}
         theme={state.theme || 'dark'}
         onToggleTheme={toggleTheme}
         collapsed={Boolean(state.sidebarCollapsed)}
         onToggleCollapse={toggleSidebar}
-        onOpenSettings={() => setSettingsOpen(true)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -300,6 +345,8 @@ export default function App() {
             />
           ) : tab === 'WeeklyReview' ? (
             <WeeklyReviewPage roadmap={roadmap} state={state} setState={setState} />
+          ) : tab === 'Profile' ? (
+            <ProfilePage roadmap={roadmap} state={state} setState={setState} />
           ) : (
             <div className="placeholder-page">
               <span className="week-pill">Next Page</span>
@@ -316,10 +363,7 @@ export default function App() {
       <MobileBottomNav
         activeTab={tab}
         mobileOpen={mobileOpen}
-        onSelectTab={(nextTab) => {
-          setTab(nextTab);
-          setMobileOpen(false);
-        }}
+        onSelectTab={navigateTab}
         onToggleMore={() => setMobileOpen((o) => !o)}
       />
 
@@ -411,13 +455,6 @@ export default function App() {
         }}
         initialItem={editingInternship}
         dropdowns={roadmap.dropdowns}
-        setState={setState}
-      />
-
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        state={state}
         setState={setState}
       />
     </div>

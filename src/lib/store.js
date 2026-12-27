@@ -15,9 +15,18 @@ const EMPTY = {
   career: {},
   customResources: [],
   customProjects: [],
+  lastExportAt: null,
   sidebarCollapsed: false,
   theme: 'dark',
 };
+
+export function createEmptyState(keepPrefs = {}) {
+  return {
+    ...EMPTY,
+    sidebarCollapsed: Boolean(keepPrefs.sidebarCollapsed),
+    theme: keepPrefs.theme === 'light' ? 'light' : 'dark',
+  };
+}
 
 export function useStore() {
   const [state, setState] = useState(() => {
