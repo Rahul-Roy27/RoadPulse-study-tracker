@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { gsap } from '../../lib/motion.js';
 
 export function Select({
   value,
@@ -49,6 +50,7 @@ export function Select({
       top: openUp ? undefined : rect.bottom + 6,
       bottom: openUp ? window.innerHeight - rect.top + 6 : undefined,
       maxHeight: Math.min(248, (openUp ? spaceAbove : spaceBelow) - 14),
+      openUp,
     });
   };
 
@@ -57,6 +59,46 @@ export function Select({
     updatePosition();
     setActiveIdx(selectedIndex);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || !coords || !menuRef.current) return undefined;
+    const selectedEl = menuRef.current.querySelector('.rp-select-option.is-selected');
+    if (selectedEl) {
+      selectedEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(menuRef.current, {
+          y: coords.openUp ? 6 : -6,
+          scaleY: 0.96,
+          opacity: 0,
+          duration: 0.18,
+          ease: 'power3.out',
+          transformOrigin: coords.openUp ? 'bottom center' : 'top center',
+          clearProps: 'transform,opacity',
+        });
+
+        const opts = gsap.utils.toArray('.rp-select-option', menuRef.current).slice(0, 8);
+        if (opts.length) {
+          gsap.from(opts, {
+            y: coords.openUp ? 4 : -4,
+            opacity: 0,
+            duration: 0.15,
+            stagger: 0.014,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+      });
+    }, menuRef);
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
+  }, [open, Boolean(coords)]);
 
   useEffect(() => {
     if (!open) return;

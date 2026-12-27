@@ -1,4 +1,7 @@
-import { BrandLogoIcon, MoonIcon, NavIcon, SunIcon } from '../ui/Icons.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { gsap } from '../../lib/motion.js';
+import { BrandLogoIcon, MenuIcon, MoonIcon, NavIcon, SunIcon } from '../ui/Icons.jsx';
 
 export const NAV_GROUPS = [
   {
@@ -30,24 +33,118 @@ export const NAV_GROUPS = [
   },
 ];
 
-export function Sidebar({ activeTab, onSelectTab, theme, onToggleTheme, onOpenSettings, mobileOpen, onCloseMobile }) {
+export function Sidebar({
+  activeTab,
+  onSelectTab,
+  theme,
+  onToggleTheme,
+  collapsed,
+  onToggleCollapse,
+  onOpenSettings,
+  mobileOpen,
+  onCloseMobile,
+}) {
+  const [tooltip, setTooltip] = useState(null);
+  const tooltipRef = useRef(null);
+
+  useEffect(() => {
+    if (!collapsed) setTooltip(null);
+  }, [collapsed]);
+
+  useLayoutEffect(() => {
+    if (!collapsed || !tooltip?.label || !tooltipRef.current) return undefined;
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          tooltipRef.current,
+          { x: -6, yPercent: -50, opacity: 0 },
+          {
+            x: 0,
+            yPercent: -50,
+            opacity: 1,
+            duration: 0.16,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+      });
+    }, tooltipRef);
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
+  }, [collapsed, tooltip?.label]);
+
+  useEffect(() => {
+    if (!tooltip) return;
+    const clear = () => setTooltip(null);
+    window.addEventListener('scroll', clear, true);
+    window.addEventListener('resize', clear);
+    return () => {
+      window.removeEventListener('scroll', clear, true);
+      window.removeEventListener('resize', clear);
+    };
+  }, [tooltip]);
+
+  const showTooltip = (e, meta) => {
+    if (!collapsed) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setTooltip({
+      ...meta,
+      left: rect.right + 10,
+      top: rect.top + rect.height / 2,
+    });
+  };
+
+  const hideTooltip = () => setTooltip(null);
+
+  const tooltipHandlers = (meta) => ({
+    onMouseEnter: (e) => showTooltip(e, meta),
+    onMouseLeave: hideTooltip,
+    onFocus: (e) => showTooltip(e, meta),
+    onBlur: hideTooltip,
+  });
+
   const handleSelect = (id) => {
+    hideTooltip();
     onSelectTab(id);
     onCloseMobile();
   };
 
+  const themeLabel = theme === 'light' ? 'Dark theme' : 'Light theme';
+
   return (
     <>
       {mobileOpen && <div className="sidebar-backdrop" onClick={onCloseMobile} />}
-      <aside className={`sidebar ${mobileOpen ? 'is-open' : ''}`} aria-label="Primary navigation">
-        <div className="sidebar-brand">
-          <div className="brand-mark">
-            <BrandLogoIcon />
+      <aside
+        className={`sidebar ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-open' : ''}`}
+        aria-label="Primary navigation"
+      >
+        <div className="sidebar-top">
+          <div className="sidebar-brand">
+            <div className="brand-mark">
+              <BrandLogoIcon />
+            </div>
+            <div className="brand-text">
+              <div className="brand-name">RoadPulse</div>
+              <div className="brand-sub">20W AI+DE</div>
+            </div>
           </div>
-          <div className="brand-text">
-            <div className="brand-name">RoadPulse</div>
-            <div className="brand-sub">20W AI+DE</div>
-          </div>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => {
+              hideTooltip();
+              onToggleCollapse();
+            }}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? undefined : 'Collapse sidebar'}
+            {...tooltipHandlers({ label: 'Expand sidebar' })}
+          >
+            <MenuIcon size={15} />
+          </button>
         </div>
 
         <nav className="sidebar-nav">
@@ -64,9 +161,10 @@ export function Sidebar({ activeTab, onSelectTab, theme, onToggleTheme, onOpenSe
                         className={`nav-item ${active ? 'is-active' : ''}`}
                         aria-current={active ? 'page' : undefined}
                         onClick={() => handleSelect(item.id)}
+                        {...tooltipHandlers({ label: item.label, active })}
                       >
                         <NavIcon name={item.label} />
-                        <span>{item.label}</span>
+                        <span className="nav-item-label">{item.label}</span>
                       </button>
                     </li>
                   );
@@ -81,11 +179,13 @@ export function Sidebar({ activeTab, onSelectTab, theme, onToggleTheme, onOpenSe
             type="button"
             className="theme-toggle-btn"
             onClick={onToggleTheme}
-            title="Toggle light/dark theme (T)"
+            aria-label={themeLabel}
+            title={collapsed ? undefined : 'Toggle light/dark theme (T)'}
+            {...tooltipHandlers({ label: themeLabel, kbd: 'T' })}
           >
             <span className="theme-toggle-left">
               {theme === 'light' ? <MoonIcon /> : <SunIcon />}
-              <span>{theme === 'light' ? 'Dark theme' : 'Light theme'}</span>
+              <span className="nav-item-label">{themeLabel}</span>
             </span>
             <kbd className="kbd-badge">T</kbd>
           </button>
@@ -93,16 +193,33 @@ export function Sidebar({ activeTab, onSelectTab, theme, onToggleTheme, onOpenSe
           <button
             type="button"
             className="nav-item settings-btn"
+            aria-label="Settings and Backup"
             onClick={() => {
+              hideTooltip();
               onCloseMobile();
               onOpenSettings();
             }}
+            {...tooltipHandlers({ label: 'Settings & Backup' })}
           >
             <NavIcon name="Skills" />
-            <span>Settings &amp; Backup</span>
+            <span className="nav-item-label">Settings &amp; Backup</span>
           </button>
         </div>
       </aside>
+
+      {collapsed && tooltip &&
+        createPortal(
+          <div
+            ref={tooltipRef}
+            className={`sidebar-tooltip ${tooltip.active ? 'is-active' : ''}`}
+            style={{ left: `${tooltip.left}px`, top: `${tooltip.top}px` }}
+            role="tooltip"
+          >
+            <span>{tooltip.label}</span>
+            {tooltip.kbd && <kbd className="kbd-badge">{tooltip.kbd}</kbd>}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

@@ -1,30 +1,56 @@
 import { useEffect, useState } from 'react';
 import { day } from '../../lib/dates.js';
-import { appendStudySession } from '../../lib/store.js';
+import { appendStudySession, updateStudySession } from '../../lib/store.js';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
 
-export function LogSessionModal({ open, onClose, initialTask, weekTasks, setState }) {
+export function LogSessionModal({
+  open,
+  onClose,
+  initialTask,
+  initialSession,
+  weekTasks,
+  setState,
+}) {
+  const isEdit = Boolean(initialSession);
   const [taskId, setTaskId] = useState(initialTask?.id || weekTasks[0]?.id || '');
+  const [customTopic, setCustomTopic] = useState('');
   const [date, setDate] = useState(day());
   const [hours, setHours] = useState('1.0');
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    if (initialSession) {
+      setTaskId(initialSession.taskId || '');
+      setCustomTopic(initialSession.taskTopic || '');
+      setDate(initialSession.date || day());
+      setHours(String(initialSession.hours ?? 1));
+      setNotes(initialSession.notes || '');
+    } else {
       setTaskId(initialTask?.id || weekTasks[0]?.id || '');
+      setCustomTopic('');
       setDate(day());
       setHours('1.0');
       setNotes('');
     }
-  }, [open, initialTask, weekTasks]);
+  }, [open, initialTask, initialSession, weekTasks]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const h = Number(hours);
     if (!h || h <= 0) return;
-    const task = weekTasks.find((x) => x.id === taskId) || initialTask;
-    appendStudySession(setState, { task, hours: h, date, notes: notes.trim() });
+    if (isEdit) {
+      updateStudySession(setState, initialSession, {
+        taskTopic: customTopic.trim() || initialSession.taskTopic,
+        date,
+        hours: h,
+        notes: notes.trim(),
+      });
+    } else {
+      const task = weekTasks.find((x) => x.id === taskId) || initialTask;
+      appendStudySession(setState, { task, hours: h, date, notes: notes.trim() });
+    }
     onClose();
   };
 
@@ -32,23 +58,35 @@ export function LogSessionModal({ open, onClose, initialTask, weekTasks, setStat
     <Modal
       open={open}
       onClose={onClose}
-      title="Log Study Session"
+      title={isEdit ? 'Edit Study Session' : 'Log Study Session'}
       subtitle="Record focused study time toward your weekly goal"
     >
       <form onSubmit={handleSubmit} className="modal-form">
-        <div className="field">
-          <span>Task</span>
-          <Select
-            ariaLabel="Task"
-            value={taskId}
-            onChange={setTaskId}
-            options={weekTasks.map((t) => ({
-              value: t.id,
-              label: `W${t.week} — ${t.topic}`,
-              meta: `${t.hours}h`,
-            }))}
-          />
-        </div>
+        {isEdit ? (
+          <label className="field">
+            <span>Task / Session Topic</span>
+            <input
+              type="text"
+              value={customTopic}
+              onChange={(e) => setCustomTopic(e.target.value)}
+              required
+            />
+          </label>
+        ) : (
+          <div className="field">
+            <span>Task</span>
+            <Select
+              ariaLabel="Task"
+              value={taskId}
+              onChange={setTaskId}
+              options={weekTasks.map((t) => ({
+                value: t.id,
+                label: `W${t.week} — ${t.topic}`,
+                meta: `${t.hours}h`,
+              }))}
+            />
+          </div>
+        )}
 
         <div className="form-row-2">
           <label className="field">
@@ -60,7 +98,7 @@ export function LogSessionModal({ open, onClose, initialTask, weekTasks, setStat
             <input
               type="number"
               step="0.25"
-              min="0.25"
+              min="0.05"
               max="16"
               value={hours}
               onChange={(e) => setHours(e.target.value)}
@@ -84,7 +122,7 @@ export function LogSessionModal({ open, onClose, initialTask, weekTasks, setStat
             Cancel
           </button>
           <button type="submit" className="btn btn-primary">
-            Save Session
+            {isEdit ? 'Save Changes' : 'Save Session'}
           </button>
         </div>
       </form>
