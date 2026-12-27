@@ -163,4 +163,94 @@ export function bindScrollElevation(scrollerEl, targetEl, distance = 48) {
   });
 }
 
+const SPOTLIGHT_SELECTOR = [
+  '.task-card',
+  '.route-card',
+  '.pulse-card',
+  '.tip-card',
+  '.stage-box',
+  '.rm-week-card',
+  '.rm-task-row',
+  '.rm-inspector-card',
+  '.dsa-stat-card',
+  '.dsa-panel',
+  '.lf-card',
+  '.res-card',
+  '.prog-stat-card',
+  '.prog-panel',
+  '.prog-ach-card',
+  '.hist-day-card',
+  '.wr-panel',
+  '.wr-metric-box',
+].join(', ');
+
+/**
+ * Tracks cursor position across cards on fine-pointer desktops to drive a subtle
+ * radial border/surface spotlight via CSS variables (--mx, --my, --spot-on).
+ */
+export function bindCursorSpotlight(rootEl) {
+  if (!rootEl || typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  if (!canHover.matches || !allowMotion.matches) return () => {};
+
+  let activeCard = null;
+  let rafId = 0;
+  let pendingX = 0;
+  let pendingY = 0;
+  let pendingCard = null;
+
+  const clearActive = () => {
+    if (activeCard) {
+      activeCard.style.setProperty('--spot-on', '0');
+      activeCard = null;
+    }
+  };
+
+  const commit = () => {
+    rafId = 0;
+    if (!pendingCard) {
+      clearActive();
+      return;
+    }
+    if (activeCard && activeCard !== pendingCard) {
+      activeCard.style.setProperty('--spot-on', '0');
+    }
+    const rect = pendingCard.getBoundingClientRect();
+    pendingCard.style.setProperty('--mx', `${(pendingX - rect.left).toFixed(1)}px`);
+    pendingCard.style.setProperty('--my', `${(pendingY - rect.top).toFixed(1)}px`);
+    pendingCard.style.setProperty('--spot-on', '1');
+    activeCard = pendingCard;
+  };
+
+  const onPointerMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    pendingCard = e.target instanceof Element ? e.target.closest(SPOTLIGHT_SELECTOR) : null;
+    pendingX = e.clientX;
+    pendingY = e.clientY;
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(commit);
+    }
+  };
+
+  const onPointerLeave = () => {
+    pendingCard = null;
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    clearActive();
+  };
+
+  rootEl.addEventListener('pointermove', onPointerMove, { passive: true });
+  rootEl.addEventListener('mouseleave', onPointerLeave, { passive: true });
+
+  return () => {
+    if (rafId) window.cancelAnimationFrame(rafId);
+    clearActive();
+    rootEl.removeEventListener('pointermove', onPointerMove);
+    rootEl.removeEventListener('mouseleave', onPointerLeave);
+  };
+}
+
 export { gsap, ScrollTrigger };
