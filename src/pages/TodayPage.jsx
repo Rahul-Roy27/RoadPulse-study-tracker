@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { CheckCircleIcon, ClockGreenIcon, FlagIcon, TimerIcon } from '../components/ui/Icons.jsx';
 import { TaskCard } from '../components/ui/TaskCard.jsx';
 import { getCurrentWeek } from '../lib/dates.js';
-import { gsap, ScrollTrigger } from '../lib/motion.js';
-import { history, streak } from '../lib/streak.js';
+import {
+  animateBars,
+  batchReveal,
+  bindScrollElevation,
+  gsap,
+  staggerEnter,
+  useGsapScope,
+  withMotion,
+} from '../lib/motion.js';
+import { history, streak, sumActualHours } from '../lib/streak.js';
 
 const STAGES = [
   { id: 1, label: 'JAN • Python Foundations', range: 'W1–4', weeks: [1, 2, 3, 4], stageName: 'Core Foundations' },
@@ -33,21 +41,7 @@ export function TodayPage({
   const displayedTasks = showAllWeek ? weekTasks : pendingWeekTasks.slice(0, 3);
 
   const plannedWeekHours = weekTasks.reduce((sum, t) => sum + (t.hours || 0), 0);
-  const weekTaskIds = new Set(weekTasks.map((t) => t.id));
-  const actualWeekHours =
-    weekTasks.reduce((sum, t) => {
-      const saved = state.taskProgress[t.id]?.actualHours;
-      if (saved !== undefined && saved !== null) {
-        return sum + (Number(saved) || 0);
-      }
-      const taskSessionSum = state.sessions
-        .filter((s) => s.taskId === t.id)
-        .reduce((acc, s) => acc + (Number(s.hours) || 0), 0);
-      return sum + taskSessionSum;
-    }, 0) +
-    state.sessions
-      .filter((s) => s.weekNumber === currentW.n && !weekTaskIds.has(s.taskId))
-      .reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+  const actualWeekHours = sumActualHours(state, weekTasks, new Set([currentW.n]));
   const weekPct = plannedWeekHours > 0 ? Math.min(100, (actualWeekHours / plannedWeekHours) * 100) : 0;
 
   const items = history(state, tasks);
@@ -63,56 +57,49 @@ export function TodayPage({
 
   const firstFocusId = displayedTasks.find((t) => t.track !== 'DSA (Parallel)')?.id || displayedTasks[0]?.id;
   const pageRef = useRef(null);
+  const routeRef = useRef(null);
+  const columnsRef = useRef(null);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const tl = gsap.timeline({ defaults: { ease: 'power2.out', clearProps: 'transform,opacity' } });
-      tl.from('.hero-meta-row, .hero-title, .hero-actions', {
-        y: 12,
-        opacity: 0,
-        duration: 0.35,
-        stagger: 0.06,
-      })
-        .from(
-          '.stage-box',
-          {
-            y: 10,
-            opacity: 0,
-            duration: 0.3,
-            stagger: 0.04,
-          },
-          '-=0.18'
-        )
-        .from(
-          '.progress-fill',
-          {
-            scaleX: 0,
-            transformOrigin: 'left center',
-            duration: 0.5,
-            ease: 'power2.out',
-          },
-          '-=0.2'
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      withMotion(mm, () => {
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
+        });
+        tl.from(q('.hero-meta-row, .hero-title, .hero-actions'), {
+          y: 10,
+          opacity: 0,
+          duration: 0.32,
+          stagger: gsap.utils.distribute({ base: 0, each: 0.05, ease: 'power1.out' }),
+        }).add(
+          staggerEnter(q('.stage-box'), { y: 8, duration: 0.28, stagger: 0.035 }),
+          '-=0.16'
         );
 
-      ScrollTrigger.batch('.task-card, .pulse-card, .tip-card', {
-        start: 'top 92%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.from(batch, {
-            y: 14,
-            opacity: 0,
-            duration: 0.35,
-            stagger: 0.05,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          });
-        },
+        animateBars(q('.progress-fill'));
       });
-    }, pageRef);
 
-    return () => mm.revert();
-  }, []);
+      mm.add('(prefers-reduced-motion: no-preference) and (min-height: 541px)', () => {
+        bindScrollElevation(columnsRef.current, routeRef.current);
+      });
+    },
+    []
+  );
+
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      const cards = q('.task-card, .pulse-card, .tip-card');
+      mm.add('(prefers-reduced-motion: no-preference) and (min-height: 541px)', () => {
+        batchReveal(cards, { scroller: columnsRef.current, stagger: 0.04 });
+      });
+      mm.add('(prefers-reduced-motion: no-preference) and (max-height: 540px)', () => {
+        batchReveal(cards, { scroller: null, stagger: 0.04 });
+      });
+    },
+    [showAllWeek]
+  );
 
   return (
     <div className="today-page" ref={pageRef}>
@@ -124,29 +111,31 @@ export function TodayPage({
           </span>
         </div>
 
-        <h1 className="hero-title">{currentW.objective}</h1>
+        <div className="hero-main-row">
+          <h1 className="hero-title">{currentW.objective}</h1>
 
-        <div className="hero-actions">
-          <button
-            type="button"
-            className="btn btn-secondary btn-lg"
-            onClick={() => onOpenLogSession(weekTasks[0])}
-          >
-            <CheckCircleIcon />
-            <span>Log Session</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-lg"
-            onClick={() => onOpenFocus(weekTasks[0])}
-          >
-            <TimerIcon />
-            <span>Start 25m Focus</span>
-          </button>
+          <div className="hero-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-lg"
+              onClick={() => onOpenLogSession(weekTasks[0])}
+            >
+              <CheckCircleIcon />
+              <span>Log Session</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-lg"
+              onClick={() => onOpenFocus(weekTasks[0])}
+            >
+              <TimerIcon />
+              <span>Start 25m Focus</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <section className="route-card" aria-label="20-week roadmap progress">
+      <section ref={routeRef} className="route-card" aria-label="20-week roadmap progress">
         <div className="route-head">
           <div className="route-title-wrap">
             <h2 className="section-title-sm">The Route</h2>
@@ -192,7 +181,7 @@ export function TodayPage({
         </div>
       </section>
 
-      <div className="today-columns">
+      <div className="today-columns" ref={columnsRef}>
         <section className="up-next-col" aria-label={`Up next in Week ${currentW.n}`}>
           <div className="col-head">
             <div className="col-head-left">

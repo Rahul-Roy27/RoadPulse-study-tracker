@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircleIcon } from '../components/ui/Icons.jsx';
 import { Select } from '../components/ui/Select.jsx';
 import { day, getCurrentWeek } from '../lib/dates.js';
-import { gsap, ScrollTrigger } from '../lib/motion.js';
-import { appendStudySession } from '../lib/store.js';
+import { batchReveal, gsap, staggerEnter, useGsapScope, withMotion } from '../lib/motion.js';
+import { appendStudySession, deleteStudySession } from '../lib/store.js';
 
 const PRESETS = [25, 45, 60];
 
@@ -31,6 +31,7 @@ export function LogFocusPage({ roadmap, state, setState }) {
 
   const pageRef = useRef(null);
   const comboboxRef = useRef(null);
+  const prevPresetRef = useRef(presetMins);
 
   useEffect(() => {
     if (timerStatus !== 'Running') return;
@@ -46,35 +47,32 @@ export function LogFocusPage({ roadmap, state, setState }) {
     return () => clearInterval(id);
   }, [timerStatus]);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.lf-header, .lf-card', {
-        y: 10,
-        opacity: 0,
-        duration: 0.3,
-        stagger: 0.05,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      withMotion(mm, () => {
+        staggerEnter(q('.lf-header, .lf-card'), { y: 10, duration: 0.28, stagger: 0.045 });
+        batchReveal(q('.lf-session-row'), { stagger: 0.035 });
       });
+    },
+    []
+  );
 
-      ScrollTrigger.batch('.lf-session-row', {
-        start: 'top 92%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.from(batch, {
-            y: 12,
-            opacity: 0,
-            duration: 0.3,
-            stagger: 0.04,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          });
-        },
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      if (prevPresetRef.current === presetMins) return;
+      prevPresetRef.current = presetMins;
+      withMotion(mm, () => {
+        gsap.fromTo(
+          q('.lf-clock-digits'),
+          { scale: 0.94, opacity: 0.7 },
+          { scale: 1, opacity: 1, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
       });
-    }, pageRef);
-    return () => mm.revert();
-  }, []);
+    },
+    [presetMins]
+  );
 
   const totalActual = useMemo(
     () => sessions.reduce((sum, s) => sum + (Number(s.hours) || 0), 0),
@@ -207,24 +205,7 @@ export function LogFocusPage({ roadmap, state, setState }) {
 
   const handleDeleteSession = (session) => {
     if (!confirm(`Delete session "${session.taskTopic}" (${session.hours}h)?`)) return;
-    setState((s) => {
-      const nextProgress = { ...s.taskProgress };
-      if (session.taskId && nextProgress[session.taskId]) {
-        const prev = nextProgress[session.taskId];
-        nextProgress[session.taskId] = {
-          ...prev,
-          actualHours: Math.max(
-            0,
-            Number(((prev.actualHours || 0) - (Number(session.hours) || 0)).toFixed(2))
-          ),
-        };
-      }
-      return {
-        ...s,
-        sessions: s.sessions.filter((x) => x.id !== session.id),
-        taskProgress: nextProgress,
-      };
-    });
+    deleteStudySession(setState, session);
   };
 
   const minsStr = String(Math.floor(secondsLeft / 60)).padStart(2, '0');

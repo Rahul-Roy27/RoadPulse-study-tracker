@@ -1,7 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ExternalLinkIcon, SearchIcon } from '../components/ui/Icons.jsx';
 import { Select } from '../components/ui/Select.jsx';
-import { gsap, ScrollTrigger } from '../lib/motion.js';
+import {
+  batchReveal,
+  bindScrollElevation,
+  staggerEnter,
+  useGsapScope,
+  withMotion,
+} from '../lib/motion.js';
 
 const CATEGORY_ORDER = [
   'Core Foundations',
@@ -56,6 +62,7 @@ export function ResourcesPage({ roadmap, state, setState, onAddResource, onEditR
   const [tierFilter, setTierFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All Categories');
   const pageRef = useRef(null);
+  const toolbarRef = useRef(null);
   const scrollRef = useRef(null);
 
   const counts = useMemo(() => {
@@ -105,51 +112,33 @@ export function ResourcesPage({ roadmap, state, setState, onAddResource, onEditR
     }));
   }, [filtered]);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.res-header, .res-toolbar', {
-        y: 10,
-        opacity: 0,
-        duration: 0.3,
-        stagger: 0.05,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      withMotion(mm, () => {
+        staggerEnter(q('.res-header, .res-toolbar'), { y: 10, duration: 0.28, stagger: 0.05 });
       });
-    }, pageRef);
-    return () => mm.revert();
-  }, []);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    const batchConfig = (scrollerEl) => ({
-      ...(scrollerEl ? { scroller: scrollerEl } : {}),
-      start: 'top 92%',
-      once: true,
-      onEnter: (batch) => {
-        gsap.from(batch, {
-          y: 14,
-          opacity: 0,
-          duration: 0.32,
-          stagger: 0.035,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        });
-      },
-    });
+      mm.add('(prefers-reduced-motion: no-preference) and (min-height: 541px)', () => {
+        bindScrollElevation(scrollRef.current, toolbarRef.current);
+      });
+    },
+    []
+  );
 
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1081px)', () => {
-      ScrollTrigger.batch('.res-card', batchConfig(scrollRef.current));
-      ScrollTrigger.refresh();
-    });
-
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1080px)', () => {
-      ScrollTrigger.batch('.res-card', batchConfig(null));
-      ScrollTrigger.refresh();
-    });
-
-    return () => mm.revert();
-  }, [tierFilter, categoryFilter, search, customResources.length]);
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      const cards = q('.res-card');
+      mm.add('(prefers-reduced-motion: no-preference) and (min-height: 541px)', () => {
+        batchReveal(cards, { scroller: scrollRef.current, stagger: 0.03 });
+      });
+      mm.add('(prefers-reduced-motion: no-preference) and (max-height: 540px)', () => {
+        batchReveal(cards, { scroller: null, stagger: 0.03 });
+      });
+    },
+    [tierFilter, categoryFilter, search, customResources.length]
+  );
 
   const handleOpenAttachment = async (r) => {
     if (!r.fileDataUrl) return;
@@ -190,7 +179,7 @@ export function ResourcesPage({ roadmap, state, setState, onAddResource, onEditR
         </div>
       </header>
 
-      <div className="res-toolbar">
+      <div ref={toolbarRef} className="res-toolbar">
         <div className="res-search-box">
           <SearchIcon />
           <input

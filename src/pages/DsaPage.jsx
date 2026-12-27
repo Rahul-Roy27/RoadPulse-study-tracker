@@ -1,39 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CalendarCheckIcon, CodeBoxIcon, SearchIcon } from '../components/ui/Icons.jsx';
 import { Select } from '../components/ui/Select.jsx';
-import { day, shift } from '../lib/dates.js';
-import { gsap, ScrollTrigger } from '../lib/motion.js';
+import { buildHeatmapWeeks, day, HEATMAP_DAY_LABELS } from '../lib/dates.js';
+import {
+  animateHeatmap,
+  batchReveal,
+  staggerEnter,
+  useGsapScope,
+  withMotion,
+} from '../lib/motion.js';
 
-const HEATMAP_START = '2027-01-10';
-const HEATMAP_END = '2027-05-31';
-const DAY_LABELS = ['Sun', '', 'Tue', '', 'Thu', '', 'Sat'];
-const MONTH_LABELS = new Map([
-  [0, 'Jan'],
-  [4, 'Feb'],
-  [8, 'Mar'],
-  [12, 'Apr'],
-  [16, 'May'],
-]);
+const HEATMAP_WEEKS = buildHeatmapWeeks();
 
 function statusSlug(val) {
   return (val || 'Not Started').toLowerCase().replace(/\s+/g, '-');
 }
-
-function buildHeatmapWeeks() {
-  const weeks = [];
-  let cursor = HEATMAP_START;
-  for (let col = 0; col < 21; col++) {
-    const days = [];
-    for (let row = 0; row < 7; row++) {
-      days.push(cursor <= HEATMAP_END ? cursor : null);
-      cursor = shift(cursor, 1);
-    }
-    weeks.push({ col, month: MONTH_LABELS.get(col) || '', days });
-  }
-  return weeks;
-}
-
-const HEATMAP_WEEKS = buildHeatmapWeeks();
 
 export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem }) {
   const { dropdowns } = roadmap;
@@ -47,35 +28,17 @@ export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem 
   const [platformFilter, setPlatformFilter] = useState('All Platforms');
   const pageRef = useRef(null);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.dsa-header, .dsa-stat-card', {
-        y: 10,
-        opacity: 0,
-        duration: 0.3,
-        stagger: 0.04,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      withMotion(mm, () => {
+        staggerEnter(q('.dsa-header, .dsa-stat-card'), { y: 10, duration: 0.28, stagger: 0.035 });
+        animateHeatmap(q('.hm-cell:not(.is-empty-slot)'));
+        batchReveal(q('.dsa-panel'), { stagger: 0.05 });
       });
-
-      ScrollTrigger.batch('.dsa-panel', {
-        start: 'top 92%',
-        once: true,
-        onEnter: (batch) => {
-          gsap.from(batch, {
-            y: 14,
-            opacity: 0,
-            duration: 0.34,
-            stagger: 0.06,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          });
-        },
-      });
-    }, pageRef);
-    return () => mm.revert();
-  }, []);
+    },
+    []
+  );
 
   const stats = useMemo(() => {
     const solved = problems.filter((p) => p.status === 'Solved');
@@ -205,7 +168,7 @@ export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem 
             <div className="hm-layout">
               <div className="hm-day-labels" aria-hidden="true">
                 <span className="hm-month-spacer" />
-                {DAY_LABELS.map((label, idx) => (
+                {HEATMAP_DAY_LABELS.map((label, idx) => (
                   <span key={idx} className="hm-day-label">
                     {label}
                   </span>

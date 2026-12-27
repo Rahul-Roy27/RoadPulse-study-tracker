@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ListViewIcon, SearchIcon, WeeksGridIcon } from '../components/ui/Icons.jsx';
 import { Select } from '../components/ui/Select.jsx';
 import { day } from '../lib/dates.js';
-import { gsap, ScrollTrigger } from '../lib/motion.js';
+import {
+  batchReveal,
+  bindScrollElevation,
+  gsap,
+  staggerEnter,
+  useGsapScope,
+  withMotion,
+} from '../lib/motion.js';
 
 const MONTHS = ['All Months', 'January', 'February', 'March', 'April', 'May'];
 
@@ -18,56 +25,62 @@ export function RoadmapPage({ roadmap, state, setState }) {
   const [statusFilter, setStatusFilter] = useState('All Statuses');
   const [selectedId, setSelectedId] = useState(tasks[0]?.id || '');
   const pageRef = useRef(null);
+  const filterRef = useRef(null);
+  const columnsRef = useRef(null);
   const listColRef = useRef(null);
+  const prevTaskIdRef = useRef(selectedId);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.rm-header, .rm-filter-bar', {
-        y: 10,
-        opacity: 0,
-        duration: 0.3,
-        stagger: 0.06,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      withMotion(mm, () => {
+        staggerEnter(q('.rm-header, .rm-filter-bar'), { y: 10, duration: 0.28, stagger: 0.05 });
       });
-    }, pageRef);
-    return () => mm.revert();
-  }, []);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    const batchConfig = (scrollerEl) => ({
-      ...(scrollerEl ? { scroller: scrollerEl } : {}),
-      start: 'top 92%',
-      once: true,
-      onEnter: (batch) => {
-        gsap.from(batch, {
-          y: 14,
-          opacity: 0,
-          duration: 0.32,
-          stagger: 0.035,
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1081px) and (min-height: 541px)', () => {
+        bindScrollElevation(listColRef.current, filterRef.current);
+      });
+      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1080px) and (min-height: 541px)', () => {
+        bindScrollElevation(columnsRef.current, filterRef.current);
+      });
+    },
+    []
+  );
+
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      const items = q('.rm-week-card, .rm-flat-list .rm-task-row');
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1081px) and (min-height: 541px)', () => {
+        batchReveal(items, { scroller: listColRef.current, stagger: 0.03 });
+      });
+      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1080px) and (min-height: 541px)', () => {
+        batchReveal(items, { scroller: columnsRef.current, stagger: 0.03 });
+      });
+      mm.add('(prefers-reduced-motion: no-preference) and (max-height: 540px)', () => {
+        batchReveal(items, { scroller: null, stagger: 0.03 });
+      });
+    },
+    [viewMode, monthFilter, statusFilter, search]
+  );
+
+  useGsapScope(
+    pageRef,
+    ({ q, mm }) => {
+      if (prevTaskIdRef.current === selectedId) return;
+      prevTaskIdRef.current = selectedId;
+      withMotion(mm, () => {
+        gsap.from(q('.rm-inspector-card'), {
+          y: 6,
+          opacity: 0.65,
+          duration: 0.2,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
         });
-      },
-    });
-
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1081px)', () => {
-      ScrollTrigger.batch(
-        '.rm-week-card, .rm-flat-list .rm-task-row',
-        batchConfig(listColRef.current)
-      );
-      ScrollTrigger.refresh();
-    });
-
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1080px)', () => {
-      ScrollTrigger.batch('.rm-week-card, .rm-flat-list .rm-task-row', batchConfig(null));
-      ScrollTrigger.refresh();
-    });
-
-    return () => mm.revert();
-  }, [viewMode, monthFilter, statusFilter, search]);
+      });
+    },
+    [selectedId]
+  );
 
   const filteredTasks = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -192,7 +205,7 @@ export function RoadmapPage({ roadmap, state, setState }) {
         </div>
       </header>
 
-      <div className="rm-filter-bar">
+      <div ref={filterRef} className="rm-filter-bar">
         <div className="rm-search-wrap">
           <SearchIcon />
           <input
@@ -226,7 +239,7 @@ export function RoadmapPage({ roadmap, state, setState }) {
         </div>
       </div>
 
-      <div className="rm-columns">
+      <div className="rm-columns" ref={columnsRef}>
         <div className="rm-list-col" ref={listColRef}>
           {filteredTasks.length === 0 ? (
             <div className="empty-card">
