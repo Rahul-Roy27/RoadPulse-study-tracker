@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { AmbientBackground } from './components/AmbientBackground/AmbientBackground.jsx';
 import { MobileBottomNav } from './components/layout/MobileBottomNav.jsx';
 import { ArrowLeftIcon, BrandLogoIcon } from './components/ui/Icons.jsx';
@@ -29,6 +28,7 @@ import { WeeklyReviewPage } from './pages/WeeklyReviewPage.jsx';
 import { getCurrentWeek } from './lib/dates.js';
 import { bindCursorSpotlight } from './lib/motion.js';
 import { useStore } from './lib/store.js';
+import { runThemeTransition } from './lib/themeTransition.js';
 
 const TAB_TITLES = {
   Today: 'RoadPulse',
@@ -52,8 +52,6 @@ export default function App() {
   const [tabHistory, setTabHistory] = useState([]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const shellRef = useRef(null);
-  const activeTransitionRef = useRef(null);
-  const transitionAnimRef = useRef(null);
 
   const [detailTask, setDetailTask] = useState(null);
   const [sessionTask, setSessionTask] = useState(null);
@@ -78,84 +76,11 @@ export default function App() {
   );
 
   const toggleTheme = (event) => {
-    const current =
-      document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-    const nextTheme = current === 'light' ? 'dark' : 'light';
-
-    const applyTheme = () => {
-      document.documentElement.setAttribute('data-theme', nextTheme);
-      setState((s) => ({ ...s, theme: nextTheme }));
-    };
-
-    const reduceMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduceMotion || typeof document.startViewTransition !== 'function') {
-      if (!reduceMotion) {
-        document.documentElement.classList.add('theme-fading');
-        window.setTimeout(() => document.documentElement.classList.remove('theme-fading'), 380);
-      }
-      applyTheme();
-      return;
-    }
-
-    if (transitionAnimRef.current) {
-      transitionAnimRef.current.cancel();
-      transitionAnimRef.current = null;
-    }
-    if (activeTransitionRef.current) {
-      try {
-        activeTransitionRef.current.skipTransition();
-      } catch {
-        // Ignore already-finished transition
-      }
-      activeTransitionRef.current = null;
-    }
-
-    const triggerEl =
-      event?.currentTarget instanceof Element
-        ? event.currentTarget
-        : document.querySelector('.theme-toggle-btn');
-    const rect = triggerEl?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.5;
-    const y = rect ? rect.top + rect.height / 2 : window.innerHeight * 0.5;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    const transition = document.startViewTransition(() => {
-      flushSync(applyTheme);
+    runThemeTransition({
+      event,
+      fallbackSelector: '.theme-toggle-btn',
+      onApply: (nextTheme) => setState((s) => ({ ...s, theme: nextTheme })),
     });
-    activeTransitionRef.current = transition;
-
-    transition.ready
-      .then(() => {
-        if (activeTransitionRef.current !== transition) return;
-        transitionAnimRef.current = document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 460,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          }
-        );
-      })
-      .catch(() => {});
-
-    transition.finished
-      .finally(() => {
-        if (activeTransitionRef.current === transition) {
-          activeTransitionRef.current = null;
-          transitionAnimRef.current = null;
-        }
-      });
   };
 
   const toggleSidebar = () => {
