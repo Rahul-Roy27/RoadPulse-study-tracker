@@ -24,16 +24,21 @@ const MONTH_LABELS = new Map([
   [16, 'May'],
 ]);
 
-export function buildHeatmapWeeks() {
+export function buildHeatmapWeeks(startDate = HEATMAP_START, totalCols = 21, endDate = HEATMAP_END, customMonths = null) {
   const weeks = [];
-  let cursor = HEATMAP_START;
-  for (let col = 0; col < 21; col++) {
+  let cursor = startDate;
+  for (let col = 0; col < totalCols; col++) {
     const days = [];
+    let monthLabel = customMonths ? (customMonths.get(col) || '') : (MONTH_LABELS.get(col) || '');
     for (let row = 0; row < 7; row++) {
-      days.push(cursor <= HEATMAP_END ? cursor : null);
+      if (customMonths && row === 0 && !monthLabel && (col === 0 || cursor.slice(0, 7) !== shift(cursor, -7).slice(0, 7))) {
+        const dt = new Date(cursor + 'T12:00');
+        monthLabel = dt.toLocaleDateString('en-US', { month: 'short' });
+      }
+      days.push(endDate && cursor > endDate ? null : cursor);
       cursor = shift(cursor, 1);
     }
-    weeks.push({ col, month: MONTH_LABELS.get(col) || '', days });
+    weeks.push({ col, month: monthLabel, days });
   }
   return weeks;
 }
