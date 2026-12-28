@@ -28,11 +28,12 @@ const TIERS = ['Primary', 'Supplementary', 'Personal'];
 const COSTS = ['Free', 'Paid', 'Freemium'];
 const MAX_FILE_BYTES = 1.5 * 1024 * 1024; // 1.5 MB safe localStorage cap
 
-export function AddResourceModal({ open, onClose, initialResource, dropdowns, setState }) {
+export function AddResourceModal({ open, onClose, initialResource, dropdowns, setState, categories, isDemo = false }) {
   const isEdit = Boolean(initialResource);
+  const categoryOptions = categories?.length ? categories : RESOURCE_CATEGORIES;
 
   const [name, setName] = useState('');
-  const [category, setCategory] = useState(RESOURCE_CATEGORIES[0]);
+  const [category, setCategory] = useState(categoryOptions[0]);
   const [topic, setTopic] = useState('');
   const [type, setType] = useState('Link / Article');
   const [tier, setTier] = useState('Personal');
@@ -50,7 +51,7 @@ export function AddResourceModal({ open, onClose, initialResource, dropdowns, se
     setFileError('');
     if (initialResource) {
       setName(initialResource.name || '');
-      setCategory(initialResource.category || RESOURCE_CATEGORIES[0]);
+      setCategory(initialResource.category || categoryOptions[0]);
       setTopic(initialResource.topic || '');
       setType(initialResource.type || 'Link / Article');
       setTier(initialResource.tier || 'Personal');
@@ -63,7 +64,7 @@ export function AddResourceModal({ open, onClose, initialResource, dropdowns, se
       setNotes(initialResource.notes || '');
     } else {
       setName('');
-      setCategory(RESOURCE_CATEGORIES[0]);
+      setCategory(categoryOptions[0]);
       setTopic('');
       setType('Link / Article');
       setTier('Personal');
@@ -82,7 +83,11 @@ export function AddResourceModal({ open, onClose, initialResource, dropdowns, se
     setFileError('');
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) {
-      setFileError('File exceeds 1.5 MB browser storage limit. Use a smaller PDF or paste a Drive/web link.');
+      setFileError(
+        isDemo
+          ? 'File exceeds 1.5 MB demo preview limit. Use a smaller file or paste a web link.'
+          : 'File exceeds 1.5 MB browser storage limit. Use a smaller PDF or paste a Drive/web link.'
+      );
       e.target.value = '';
       return;
     }
@@ -147,7 +152,7 @@ export function AddResourceModal({ open, onClose, initialResource, dropdowns, se
           <span>Resource Title</span>
           <input
             type="text"
-            placeholder="e.g. Designing Data-Intensive Applications Ch. 1"
+            placeholder={isDemo ? 'e.g. Guided Workflow Handbook' : 'e.g. Designing Data-Intensive Applications Ch. 1'}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -161,14 +166,14 @@ export function AddResourceModal({ open, onClose, initialResource, dropdowns, se
               ariaLabel="Category"
               value={category}
               onChange={setCategory}
-              options={RESOURCE_CATEGORIES}
+              options={categoryOptions}
             />
           </div>
           <label className="field">
             <span>Topic</span>
             <input
               type="text"
-              placeholder="e.g. RAG Eval, System Design"
+              placeholder={isDemo ? 'e.g. Practice Topic' : 'e.g. RAG Eval, System Design'}
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
             />

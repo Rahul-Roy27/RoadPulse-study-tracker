@@ -19,9 +19,11 @@ function statusSlug(status) {
 
 export function RoadmapPage({ roadmap, state, setState }) {
   const { weeks, tasks, dropdowns } = roadmap;
+  const meta = roadmap.demoMeta;
+  const monthOptions = meta?.phases || MONTHS;
   const [viewMode, setViewMode] = useState('weeks');
   const [search, setSearch] = useState('');
-  const [monthFilter, setMonthFilter] = useState('All Months');
+  const [monthFilter, setMonthFilter] = useState(monthOptions[0]);
   const [statusFilter, setStatusFilter] = useState('All Statuses');
   const [selectedId, setSelectedId] = useState(tasks[0]?.id || '');
   const pageRef = useRef(null);
@@ -85,7 +87,7 @@ export function RoadmapPage({ roadmap, state, setState }) {
   const filteredTasks = useMemo(() => {
     const q = search.trim().toLowerCase();
     return tasks.filter((t) => {
-      if (monthFilter !== 'All Months' && t.month !== monthFilter) return false;
+      if (monthFilter !== monthOptions[0] && t.month !== monthFilter) return false;
       const st = state.taskProgress[t.id]?.status || 'Not Started';
       if (statusFilter !== 'All Statuses' && st !== statusFilter) return false;
       if (!q) return true;
@@ -176,13 +178,13 @@ export function RoadmapPage({ roadmap, state, setState }) {
       <header className="rm-header">
         <div>
           <div className="rm-meta">
-            <span>Jan 10 – May 31, 2027</span>
+            <span>{meta?.spanLabel || 'Jan 10 – May 31, 2027'}</span>
             <span> • </span>
             <span className="rm-meta-accent">
               {weeks.length} Weeks • {tasks.length} Tasks
             </span>
           </div>
-          <h1 className="rm-title">Master Roadmap</h1>
+          <h1 className="rm-title">{meta ? 'Roadmap' : 'Master Roadmap'}</h1>
         </div>
 
         <div className="view-toggle" role="group" aria-label="Roadmap view mode">
@@ -221,10 +223,10 @@ export function RoadmapPage({ roadmap, state, setState }) {
         <div className="rm-filter-controls">
           <Select
             className="is-compact"
-            ariaLabel="Filter by month"
+            ariaLabel="Filter by phase"
             value={monthFilter}
             onChange={setMonthFilter}
-            options={MONTHS}
+            options={monthOptions}
           />
 
           <Select

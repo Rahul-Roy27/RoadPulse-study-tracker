@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { day } from '../../lib/dates.js';
-import { appendStudySession, updateStudySession } from '../../lib/store.js';
+import { appendStudySession, updateStudySession } from '../../lib/sessionActions.js';
 import { DatePicker } from '../ui/DatePicker.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';

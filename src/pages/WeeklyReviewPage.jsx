@@ -24,7 +24,7 @@ const EMPTY_REVIEW = {
 };
 
 export function WeeklyReviewPage({ roadmap, state, setState }) {
-  const { weeks, tasks } = roadmap;
+  const { weeks, tasks, demoMeta } = roadmap;
   const [weekNum, setWeekNum] = useState(() => getCurrentWeek(weeks).n);
   const [savedNotice, setSavedNotice] = useState(false);
   const pageRef = useRef(null);
@@ -133,7 +133,9 @@ export function WeeklyReviewPage({ roadmap, state, setState }) {
     <div className="wr-page" ref={pageRef}>
       <header ref={headerRef} className="wr-header">
         <div>
-          <div className="wr-kicker">SUNDAY 10-MIN REFLECTION • AUTO-FILLED METRICS</div>
+          <div className="wr-kicker">
+            {demoMeta ? 'WEEKLY REFLECTION • AUTO-FILLED METRICS' : 'SUNDAY 10-MIN REFLECTION • AUTO-FILLED METRICS'}
+          </div>
           <h1 className="wr-title">Weekly Review</h1>
         </div>
 
@@ -174,13 +176,17 @@ export function WeeklyReviewPage({ roadmap, state, setState }) {
           </div>
 
           <div className="wr-metric-box">
-            <div className="wr-metric-label">DSA Solved (Auto)</div>
+            <div className="wr-metric-label">
+              {demoMeta ? 'Problems Solved (Auto)' : 'DSA Solved (Auto)'}
+            </div>
             <div className="wr-metric-val is-amber">{metrics.dsaSolved}</div>
           </div>
 
           <div className="wr-metric-box">
             <label className="wr-sessions-field">
-              <span className="wr-metric-label">DSA Sessions</span>
+              <span className="wr-metric-label">
+                {demoMeta ? 'Practice Sessions' : 'DSA Sessions'}
+              </span>
               <input
                 type="number"
                 min="0"
@@ -271,7 +277,7 @@ export function WeeklyReviewPage({ roadmap, state, setState }) {
             <span>Next Week&apos;s Priorities</span>
             <input
               type="text"
-              placeholder="Top 1–3 priorities (9–12h realistic scope)..."
+              placeholder={demoMeta ? 'Top 1–3 priorities for next week...' : 'Top 1–3 priorities (9–12h realistic scope)...'}
               value={draft.nextPriorities}
               onChange={(e) => updateField('nextPriorities', e.target.value)}
             />

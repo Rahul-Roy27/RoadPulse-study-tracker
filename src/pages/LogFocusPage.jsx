@@ -4,12 +4,12 @@ import { DatePicker } from '../components/ui/DatePicker.jsx';
 import { Select } from '../components/ui/Select.jsx';
 import { day, getCurrentWeek } from '../lib/dates.js';
 import { batchReveal, gsap, staggerEnter, useGsapScope, withMotion } from '../lib/motion.js';
-import { appendStudySession, deleteStudySession } from '../lib/store.js';
+import { appendStudySession, deleteStudySession } from '../lib/sessionActions.js';
 
 const PRESETS = [25, 45, 60];
 
 export function LogFocusPage({ roadmap, state, setState }) {
-  const { weeks, tasks, dropdowns } = roadmap;
+  const { weeks, tasks, dropdowns, demoMeta } = roadmap;
   const sessions = state.sessions || [];
 
   // Timer state
@@ -217,8 +217,10 @@ export function LogFocusPage({ roadmap, state, setState }) {
     <div className="lf-page" ref={pageRef}>
       <header className="lf-header">
         <div>
-          <div className="lf-kicker">Daily Study Tracker • Max 3 priorities / day</div>
-          <h1 className="lf-title">Log &amp; Focus</h1>
+          <div className="lf-kicker">
+            {demoMeta ? 'Timed Practice Logger • Quick session tracking' : 'Daily Study Tracker • Max 3 priorities / day'}
+          </div>
+          <h1 className="lf-title">{demoMeta ? 'Practice Log' : 'Log & Focus'}</h1>
         </div>
         <div className="lf-header-stats">
           <span>
@@ -317,7 +319,7 @@ export function LogFocusPage({ roadmap, state, setState }) {
                     aria-expanded={taskMenuOpen}
                     aria-autocomplete="list"
                     aria-controls="lf-task-menu"
-                    placeholder="e.g. Python Basics & Dev Setup"
+                    placeholder={demoMeta ? 'e.g. Outline Stage 1 milestones' : 'e.g. Python Basics & Dev Setup'}
                     value={mainTask}
                     onFocus={() => {
                       setTaskMenuOpen(true);

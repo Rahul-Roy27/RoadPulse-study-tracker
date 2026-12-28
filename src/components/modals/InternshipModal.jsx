@@ -23,6 +23,7 @@ export function InternshipModal({
   initialItem,
   dropdowns,
   setState,
+  isDemo = false,
 }) {
   const workModes = dropdowns.workMode?.length ? dropdowns.workMode : DEFAULT_WORK_MODES;
   const statuses = dropdowns.internshipStatus?.length ? dropdowns.internshipStatus : DEFAULT_STATUSES;
@@ -127,8 +128,20 @@ export function InternshipModal({
       open={open}
       onClose={onClose}
       width={620}
-      title={initialItem ? 'Edit Internship Application' : 'Add Internship Application'}
-      subtitle="Log real target roles only — tracks all 15 workbook fields"
+      title={
+        isDemo
+          ? initialItem
+            ? 'Edit Application'
+            : 'Add Application'
+          : initialItem
+            ? 'Edit Internship Application'
+            : 'Add Internship Application'
+      }
+      subtitle={
+        isDemo
+          ? 'In-memory demo entry — resets on reload or Reset demo'
+          : 'Log real target roles only — tracks all 15 workbook fields'
+      }
     >
       <form onSubmit={handleSubmit} className="modal-form">
         <div className="form-row-2">
@@ -136,7 +149,7 @@ export function InternshipModal({
             <span>Company Name *</span>
             <input
               type="text"
-              placeholder="e.g. Sarvam AI"
+              placeholder={isDemo ? 'e.g. Sample Organization' : 'e.g. Sarvam AI'}
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               required
@@ -147,7 +160,7 @@ export function InternshipModal({
             <span>Role *</span>
             <input
               type="text"
-              placeholder="e.g. AI Engineering Intern"
+              placeholder={isDemo ? 'e.g. Engineering Apprentice' : 'e.g. AI Engineering Intern'}
               value={role}
               onChange={(e) => setRole(e.target.value)}
               required
@@ -177,12 +190,12 @@ export function InternshipModal({
           </div>
 
           <label className="field">
-            <span>Stipend (₹/mo)</span>
+            <span>{isDemo ? 'Compensation' : 'Stipend (₹/mo)'}</span>
             <input
               type="number"
               min="0"
               step="500"
-              placeholder="15000"
+              placeholder={isDemo ? '0' : '15000'}
               value={stipend}
               onChange={(e) => setStipend(e.target.value)}
             />
@@ -194,7 +207,7 @@ export function InternshipModal({
             <span>Location</span>
             <input
               type="text"
-              placeholder="Bengaluru / Remote"
+              placeholder={isDemo ? 'City / Remote' : 'Bengaluru / Remote'}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
             />
@@ -245,7 +258,7 @@ export function InternshipModal({
             <span>Eligibility</span>
             <input
               type="text"
-              placeholder="e.g. 2027/2028 batch, 6 months"
+              placeholder={isDemo ? 'e.g. 12 weeks, current term' : 'e.g. 2027/2028 batch, 6 months'}
               value={eligibility}
               onChange={(e) => setEligibility(e.target.value)}
             />
@@ -255,7 +268,7 @@ export function InternshipModal({
             <span>Required Skills</span>
             <input
               type="text"
-              placeholder="Python, FastAPI, RAG, SQL..."
+              placeholder={isDemo ? 'Core skills, testing, notes...' : 'Python, FastAPI, RAG, SQL...'}
               value={requiredSkills}
               onChange={(e) => setRequiredSkills(e.target.value)}
             />

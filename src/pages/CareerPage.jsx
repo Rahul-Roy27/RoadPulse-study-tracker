@@ -19,6 +19,7 @@ const RATING_OPTIONS = [
 ];
 
 export function CareerPage({ roadmap, state, setState }) {
+  const { demoMeta } = roadmap;
   const careerData = roadmap.career || { exploration: [], criteria: [] };
   const explorationItems = careerData.exploration || [];
   const criteriaItems = careerData.criteria || [];
@@ -133,12 +134,16 @@ export function CareerPage({ roadmap, state, setState }) {
     <div className="car-page" ref={pageRef}>
       <header ref={headerRef} className="car-header">
         <div>
-          <div className="car-kicker">MARCH CHECKPOINT • AI VS DATA ENGINEERING</div>
-          <h1 className="car-title">Career Exploration</h1>
+          <div className="car-kicker">
+            {demoMeta ? 'TRACK COMPARISON • HANDS-ON CHECKPOINT' : 'MARCH CHECKPOINT • AI VS DATA ENGINEERING'}
+          </div>
+          <h1 className="car-title">{demoMeta?.trackExplorerTitle || 'Career Exploration'}</h1>
         </div>
 
         <div className="car-emphasis-badge">
-          <span className="car-emphasis-label">Capstone Emphasis</span>
+          <span className="car-emphasis-label">
+            {demoMeta?.directionLabel || 'Capstone Emphasis'}
+          </span>
           <strong className={`car-emphasis-val ${isUndecided ? 'is-amber' : 'is-mint'}`}>
             {capstoneDirection}
           </strong>
@@ -146,8 +151,10 @@ export function CareerPage({ roadmap, state, setState }) {
       </header>
 
       <div ref={scrollRef} className="car-scroll-area">
-        <section className="car-panel" aria-label="Part 1: March Hands-On Exploration">
-          <h2 className="car-panel-title">Part 1: March Hands-On Exploration (1–5 Ratings)</h2>
+        <section className="car-panel" aria-label="Part 1: Hands-On Exploration">
+          <h2 className="car-panel-title">
+            {demoMeta ? 'Part 1: Hands-On Track Exploration (1–5 Ratings)' : 'Part 1: March Hands-On Exploration (1–5 Ratings)'}
+          </h2>
 
           <div className="car-exp-list">
             {explorationItems.map((item) => {
@@ -217,15 +224,19 @@ export function CareerPage({ roadmap, state, setState }) {
           </div>
         </section>
 
-        <section className="car-panel" aria-label="Part 2: End-of-March Decision Comparison">
+        <section className="car-panel" aria-label="Part 2: Decision Comparison">
           <div className="car-part2-head">
-            <h2 className="car-panel-title">Part 2: End-of-March Decision Comparison</h2>
+            <h2 className="car-panel-title">
+              {demoMeta ? 'Part 2: Side-by-Side Track Comparison' : 'Part 2: End-of-March Decision Comparison'}
+            </h2>
             <div className="car-totals">
               <span>
-                AI Total: <strong className="is-mint">{aiTotal}</strong> / 40
+                {demoMeta ? 'Track A Total: ' : 'AI Total: '}
+                <strong className="is-mint">{aiTotal}</strong> / {criteriaItems.length * 5}
               </span>
               <span>
-                DE Total: <strong className="is-amber">{deTotal}</strong> / 40
+                {demoMeta ? 'Track B Total: ' : 'DE Total: '}
+                <strong className="is-amber">{deTotal}</strong> / {criteriaItems.length * 5}
               </span>
             </div>
           </div>
@@ -233,8 +244,8 @@ export function CareerPage({ roadmap, state, setState }) {
           <div className="car-crit-table">
             <div className="car-crit-head" aria-hidden="true">
               <span>EVALUATION CRITERION</span>
-              <span>APPLIED AI (1–5)</span>
-              <span>DATA ENG (1–5)</span>
+              <span>{demoMeta ? 'TRACK A (1–5)' : 'APPLIED AI (1–5)'}</span>
+              <span>{demoMeta ? 'TRACK B (1–5)' : 'DATA ENG (1–5)'}</span>
               <span>EVIDENCE &amp; OBSERVATIONS</span>
             </div>
 
@@ -284,7 +295,7 @@ export function CareerPage({ roadmap, state, setState }) {
 
           <div className="car-decision-row">
             <div className="field">
-              <span>April Capstone Emphasis</span>
+              <span>{demoMeta?.directionLabel || 'April Capstone Emphasis'}</span>
               <Select
                 ariaLabel="April Capstone Emphasis"
                 value={capstoneDirection}
@@ -306,7 +317,11 @@ export function CareerPage({ roadmap, state, setState }) {
               <span>Written Decision Rationale</span>
               <input
                 type="text"
-                placeholder="Why I chose this emphasis based on March evidence..."
+                placeholder={
+                  demoMeta
+                    ? 'Why I chose this direction based on hands-on notes...'
+                    : 'Why I chose this emphasis based on March evidence...'
+                }
                 value={rationale}
                 onChange={(e) => updateDecision({ rationale: e.target.value })}
               />

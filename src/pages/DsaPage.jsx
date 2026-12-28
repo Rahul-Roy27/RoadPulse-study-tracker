@@ -17,9 +17,16 @@ function statusSlug(val) {
 }
 
 export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem }) {
-  const { dropdowns } = roadmap;
+  const { dropdowns, demoMeta } = roadmap;
   const problems = state.dsaProblems || [];
   const revisions = dropdowns.dsaRevision || ['Pending', 'Done', 'N/A'];
+  const heatmapWeeks = useMemo(
+    () =>
+      demoMeta
+        ? buildHeatmapWeeks(demoMeta.heatmapStart, demoMeta.heatmapCols, demoMeta.heatmapEnd, new Map())
+        : HEATMAP_WEEKS,
+    [demoMeta]
+  );
 
   const [search, setSearch] = useState('');
   const [topicFilter, setTopicFilter] = useState('All Topics');
@@ -112,8 +119,10 @@ export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem 
     <div className="dsa-page" ref={pageRef}>
       <header className="dsa-header">
         <div>
-          <div className="dsa-kicker">PARALLEL TRACK • JAN 10 – MAY 31, 2027</div>
-          <h1 className="dsa-title">DSA Tracker</h1>
+          <div className="dsa-kicker">
+            {demoMeta ? 'SAMPLE PRACTICE TRACK • RELATIVE TIMELINE' : 'PARALLEL TRACK • JAN 10 – MAY 31, 2027'}
+          </div>
+          <h1 className="dsa-title">{demoMeta?.problemLabel || 'DSA Tracker'}</h1>
         </div>
         <button type="button" className="btn btn-primary btn-lg" onClick={onAddProblem}>
           <span>+ Add Problem</span>
@@ -151,8 +160,12 @@ export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem 
         <section className="dsa-panel" aria-label="20-Week Solve Heatmap">
           <div className="dsa-panel-head">
             <div>
-              <h2 className="dsa-panel-title">20-Week Solve Heatmap</h2>
-              <p className="dsa-panel-sub">Jan 10 – May 31, 2027 • Driven by Date Solved</p>
+              <h2 className="dsa-panel-title">
+                {demoMeta ? `${demoMeta.heatmapCols}-Week Solve Heatmap` : '20-Week Solve Heatmap'}
+              </h2>
+              <p className="dsa-panel-sub">
+                {demoMeta ? 'Driven by Date Solved' : 'Jan 10 – May 31, 2027 • Driven by Date Solved'}
+              </p>
             </div>
             <div className="dsa-legend">
               <span>0</span>
@@ -176,7 +189,7 @@ export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem 
               </div>
 
               <div className="hm-weeks-grid">
-                {HEATMAP_WEEKS.map((week) => (
+                {heatmapWeeks.map((week) => (
                   <div key={week.col} className="hm-week-col">
                     <span className="hm-month-label">{week.month}</span>
                     {week.days.map((dateStr, rowIdx) => {
@@ -327,9 +340,13 @@ export function DsaPage({ roadmap, state, setState, onAddProblem, onEditProblem 
               <div className="dsa-empty-badge">
                 <CodeBoxIcon />
               </div>
-              <h3 className="dsa-empty-heading">No DSA problems logged yet</h3>
+              <h3 className="dsa-empty-heading">
+                {demoMeta ? 'No problem sets logged yet' : 'No DSA problems logged yet'}
+              </h3>
               <p className="dsa-empty-desc">
-                Add your first problem from LeetCode, GFG, or Striver A2Z. Solved problems require a Date Solved to update your 20-week heatmap.
+                {demoMeta
+                  ? 'Add your first practice problem and set a Date Solved to light up the activity heatmap.'
+                  : 'Add your first problem from LeetCode, GFG, or Striver A2Z. Solved problems require a Date Solved to update your 20-week heatmap.'}
               </p>
               <button type="button" className="btn btn-primary" onClick={onAddProblem}>
                 + Add First Problem

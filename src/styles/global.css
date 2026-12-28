@@ -1930,6 +1930,10 @@ html.theme-fading * {
   font-size: 13px;
 }
 
+.dsa-table-row > * {
+  min-width: 0;
+}
+
 .dsa-col-num,
 .dsa-col-date {
   font-size: 12px;

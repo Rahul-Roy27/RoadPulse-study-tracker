@@ -72,10 +72,19 @@ export function ResourcesPage({ roadmap, state, setState, onAddResource, onEditR
     return { all: allResources.length, primary, supplementary, personal };
   }, [allResources]);
 
+  const baseCategories = useMemo(
+    () => (roadmap.demoMeta ? roadmap.dropdowns?.tracks || CATEGORY_ORDER : CATEGORY_ORDER),
+    [roadmap.demoMeta, roadmap.dropdowns]
+  );
+
   const categories = useMemo(() => {
     const present = new Set(allResources.map((r) => r.category));
-    return ['All Categories', ...CATEGORY_ORDER.filter((c) => present.has(c))];
-  }, [allResources]);
+    return [
+      'All Categories',
+      ...baseCategories.filter((c) => present.has(c)),
+      ...[...present].filter((c) => !baseCategories.includes(c)),
+    ];
+  }, [allResources, baseCategories]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -168,7 +177,9 @@ export function ResourcesPage({ roadmap, state, setState, onAddResource, onEditR
     <div className="res-page" ref={pageRef}>
       <header className="res-header">
         <div>
-          <div className="res-kicker">CURATED FREE LIBRARY • ONE PRIMARY PER TOPIC</div>
+          <div className="res-kicker">
+            {roadmap.demoMeta ? 'SAMPLE RESOURCE LIBRARY • ORGANIZED BY STAGE' : 'CURATED FREE LIBRARY • ONE PRIMARY PER TOPIC'}
+          </div>
           <h1 className="res-title">Resources</h1>
         </div>
         <div className="res-header-right">

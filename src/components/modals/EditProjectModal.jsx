@@ -4,7 +4,7 @@ import { DatePicker } from '../ui/DatePicker.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
 
-export function EditProjectModal({ open, project, saved, dropdowns, onClose, setState }) {
+export function EditProjectModal({ open, project, saved, dropdowns, onClose, setState, isDemo = false }) {
   const statusOptions = dropdowns.projectStatus || [
     'Not Started',
     'In Progress',
@@ -166,7 +166,7 @@ export function EditProjectModal({ open, project, saved, dropdowns, onClose, set
               <span>Project Name *</span>
               <input
                 type="text"
-                placeholder="e.g. Real-Time Log Anomaly Detector"
+                placeholder={isDemo ? 'e.g. Sample Study Utility' : 'e.g. Real-Time Log Anomaly Detector'}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -211,7 +211,7 @@ export function EditProjectModal({ open, project, saved, dropdowns, onClose, set
                 <span>Stack</span>
                 <input
                   type="text"
-                  placeholder="Python, FastAPI, PostgreSQL, Docker"
+                  placeholder={isDemo ? 'Modular JS, Local State, Tests' : 'Python, FastAPI, PostgreSQL, Docker'}
                   value={stack}
                   onChange={(e) => setStack(e.target.value)}
                 />

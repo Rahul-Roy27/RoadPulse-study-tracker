@@ -4,15 +4,16 @@ import { DatePicker } from '../ui/DatePicker.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
 
-export function LogDsaModal({ open, onClose, initialProblem, dropdowns, setState }) {
+export function LogDsaModal({ open, onClose, initialProblem, dropdowns, setState, isDemo = false }) {
   const isEdit = Boolean(initialProblem);
   const revisions = dropdowns.dsaRevision || ['Pending', 'Done', 'N/A'];
+  const defaultPlatform = dropdowns.dsaPlatform?.[0] || 'LeetCode';
 
   const [problemNumber, setProblemNumber] = useState('');
   const [name, setName] = useState('');
   const [topic, setTopic] = useState(dropdowns.dsaTopics[0]);
   const [difficulty, setDifficulty] = useState('Easy');
-  const [platform, setPlatform] = useState('LeetCode');
+  const [platform, setPlatform] = useState(defaultPlatform);
   const [status, setStatus] = useState('Solved');
   const [dateAttempted, setDateAttempted] = useState(day());
   const [dateSolved, setDateSolved] = useState(day());
@@ -28,7 +29,7 @@ export function LogDsaModal({ open, onClose, initialProblem, dropdowns, setState
       setName(initialProblem.name || '');
       setTopic(initialProblem.topic || dropdowns.dsaTopics[0]);
       setDifficulty(initialProblem.difficulty || 'Easy');
-      setPlatform(initialProblem.platform || 'LeetCode');
+      setPlatform(initialProblem.platform || defaultPlatform);
       setStatus(initialProblem.status || 'Solved');
       setDateAttempted(initialProblem.dateAttempted || '');
       setDateSolved(initialProblem.dateSolved || '');
@@ -42,7 +43,7 @@ export function LogDsaModal({ open, onClose, initialProblem, dropdowns, setState
       setName('');
       setTopic(dropdowns.dsaTopics[0]);
       setDifficulty('Easy');
-      setPlatform('LeetCode');
+      setPlatform(defaultPlatform);
       setStatus('Solved');
       setDateAttempted(today);
       setDateSolved(today);
@@ -92,8 +93,20 @@ export function LogDsaModal({ open, onClose, initialProblem, dropdowns, setState
     <Modal
       open={open}
       onClose={onClose}
-      title={isEdit ? 'Edit DSA Problem' : 'Log DSA Problem'}
-      subtitle="Mark Status = Solved with Date Solved to light up your 20-week heatmap"
+      title={
+        isDemo
+          ? isEdit
+            ? 'Edit Problem'
+            : 'Log Problem'
+          : isEdit
+            ? 'Edit DSA Problem'
+            : 'Log DSA Problem'
+      }
+      subtitle={
+        isDemo
+          ? 'Mark Status = Solved with Date Solved to update your sample heatmap'
+          : 'Mark Status = Solved with Date Solved to light up your 20-week heatmap'
+      }
       width={560}
     >
       <form onSubmit={handleSubmit} className="modal-form">

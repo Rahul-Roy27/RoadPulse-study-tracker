@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { appendStudySession } from '../../lib/store.js';
+import { appendStudySession } from '../../lib/sessionActions.js';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
 

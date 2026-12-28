@@ -42,6 +42,10 @@ export function Sidebar({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  navGroups = NAV_GROUPS,
+  profileLabel = 'Profile & Backup',
+  brandSub = '20W AI+DE',
+  showThemeToggle = true,
 }) {
   const [tooltip, setTooltip] = useState(null);
   const tooltipRef = useRef(null);
@@ -127,7 +131,7 @@ export function Sidebar({
             </div>
             <div className="brand-text">
               <div className="brand-name">RoadPulse</div>
-              <div className="brand-sub">20W AI+DE</div>
+              <div className="brand-sub">{brandSub}</div>
             </div>
           </div>
 
@@ -147,7 +151,7 @@ export function Sidebar({
         </div>
 
         <nav className="sidebar-nav">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.label} className="nav-group">
               <div className="nav-group-label">{group.label}</div>
               <ul className="nav-list">
@@ -162,7 +166,7 @@ export function Sidebar({
                         onClick={() => handleSelect(item.id)}
                         {...tooltipHandlers({ label: item.label, active })}
                       >
-                        <NavIcon name={item.label} />
+                        <NavIcon name={item.icon || item.label} />
                         <span className="nav-item-label">{item.label}</span>
                       </button>
                     </li>
@@ -174,31 +178,33 @@ export function Sidebar({
         </nav>
 
         <div className="sidebar-foot">
-          <button
-            type="button"
-            className="theme-toggle-btn"
-            onClick={(e) => onToggleTheme(e)}
-            aria-label={themeLabel}
-            title={collapsed ? undefined : 'Toggle light/dark theme (T)'}
-            {...tooltipHandlers({ label: themeLabel, kbd: 'T' })}
-          >
-            <span className="theme-toggle-left">
-              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
-              <span className="nav-item-label">{themeLabel}</span>
-            </span>
-            <kbd className="kbd-badge">T</kbd>
-          </button>
+          {showThemeToggle && (
+            <button
+              type="button"
+              className="theme-toggle-btn"
+              onClick={(e) => onToggleTheme(e)}
+              aria-label={themeLabel}
+              title={collapsed ? undefined : 'Toggle light/dark theme (T)'}
+              {...tooltipHandlers({ label: themeLabel, kbd: 'T' })}
+            >
+              <span className="theme-toggle-left">
+                {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+                <span className="nav-item-label">{themeLabel}</span>
+              </span>
+              <kbd className="kbd-badge">T</kbd>
+            </button>
+          )}
 
           <button
             type="button"
             className={`nav-item settings-btn ${activeTab === 'Profile' ? 'is-active' : ''}`}
-            aria-label="Profile and Backup"
+            aria-label={profileLabel}
             aria-current={activeTab === 'Profile' ? 'page' : undefined}
             onClick={() => handleSelect('Profile')}
-            {...tooltipHandlers({ label: 'Profile & Backup', active: activeTab === 'Profile' })}
+            {...tooltipHandlers({ label: profileLabel, active: activeTab === 'Profile' })}
           >
             <UserIcon />
-            <span className="nav-item-label">Profile &amp; Backup</span>
+            <span className="nav-item-label">{profileLabel}</span>
           </button>
         </div>
       </aside>

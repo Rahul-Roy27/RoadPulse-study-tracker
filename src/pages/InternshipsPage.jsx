@@ -40,6 +40,7 @@ export function InternshipsPage({
   onEditApplication,
 }) {
   const applications = state.internships || [];
+  const { demoMeta } = roadmap;
   const statuses = roadmap.dropdowns?.internshipStatus || [];
   const workModes = roadmap.dropdowns?.workMode || [];
 
@@ -131,9 +132,11 @@ export function InternshipsPage({
       <header ref={headerRef} className="int-header">
         <div>
           <div className="int-kicker">
-            TARGET: PAID ₹15,000+/MO BY MAY 31, 2027 • ZERO FAKE COMPANIES
+            {demoMeta
+              ? 'APPLICATION PIPELINE • IN-MEMORY DEMO'
+              : 'TARGET: PAID ₹15,000+/MO BY MAY 31, 2027 • ZERO FAKE COMPANIES'}
           </div>
-          <h1 className="int-title">Internships</h1>
+          <h1 className="int-title">{demoMeta?.applicationsTitle || 'Internships'}</h1>
         </div>
 
         <div className="int-header-actions">
@@ -183,8 +186,14 @@ export function InternshipsPage({
             <strong className="int-stat-val">{stats.rejections}</strong>
           </div>
           <div className="int-stat-card">
-            <span className="int-stat-label">Avg Stipend</span>
-            <strong className="int-stat-val">₹{stats.avgStipend.toLocaleString('en-IN')}</strong>
+            <span className="int-stat-label">{demoMeta ? 'Avg Listed' : 'Avg Stipend'}</span>
+            <strong className="int-stat-val">
+              {demoMeta
+                ? stats.avgStipend > 0
+                  ? stats.avgStipend.toLocaleString()
+                  : '—'
+                : `₹${stats.avgStipend.toLocaleString('en-IN')}`}
+            </strong>
           </div>
         </section>
 
@@ -258,10 +267,11 @@ export function InternshipsPage({
                 <span className="int-empty-icon">
                   <NavIcon name="Internships" />
                 </span>
-                <h2 className="int-empty-title">No internship applications logged yet</h2>
+                <h2 className="int-empty-title">No applications logged yet</h2>
                 <p className="int-empty-desc">
-                  Zero fake companies pre-filled. Add real AI Engineering or Data Engineering target
-                  roles as you apply.
+                  {demoMeta
+                    ? 'Add sample roles to test the Kanban pipeline and filterable table views.'
+                    : 'Zero fake companies pre-filled. Add real AI Engineering or Data Engineering target roles as you apply.'}
                 </p>
                 <button
                   type="button"

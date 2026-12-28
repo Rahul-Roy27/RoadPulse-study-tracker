@@ -32,8 +32,18 @@ const MONTHS = [
 ];
 
 export function ProgressPage({ roadmap, state }) {
-  const { weeks, tasks, projects, dropdowns } = roadmap;
+  const { weeks, tasks, projects, dropdowns, demoMeta } = roadmap;
   const pageRef = useRef(null);
+  const monthBuckets = demoMeta?.monthBuckets || MONTHS;
+  const hmStart = demoMeta?.heatmapStart || HEATMAP_START;
+  const hmEnd = demoMeta?.heatmapEnd || HEATMAP_END;
+  const heatmapWeeks = useMemo(
+    () =>
+      demoMeta
+        ? buildHeatmapWeeks(hmStart, demoMeta.heatmapCols, hmEnd, new Map())
+        : HEATMAP_WEEKS,
+    [demoMeta, hmStart, hmEnd]
+  );
 
   const completedTotal = useMemo(
     () => tasks.filter((t) => state.taskProgress[t.id]?.status === 'Completed').length,
@@ -76,23 +86,23 @@ export function ProgressPage({ roadmap, state }) {
 
   const monthStats = useMemo(
     () =>
-      MONTHS.map((m) => {
+      monthBuckets.map((m) => {
         const scoped = tasks.filter((t) => t.month === m.key);
         const planned = scoped.reduce((sum, t) => sum + (t.hours || 0), 0);
         const actual = sumActualHours(state, scoped, new Set(m.weeks));
         const pct = planned > 0 ? Math.min(100, (actual / planned) * 100) : 0;
         return { ...m, planned, actual, pct };
       }),
-    [tasks, state]
+    [monthBuckets, tasks, state]
   );
 
   const activeInWindow = useMemo(() => {
     let count = 0;
     for (const d of s.active) {
-      if (d >= HEATMAP_START && d <= HEATMAP_END) count++;
+      if (d >= hmStart && d <= hmEnd) count++;
     }
     return count;
-  }, [s.active]);
+  }, [s.active, hmStart, hmEnd]);
 
   const achievements = useMemo(() => {
     const w1Tasks = tasks.filter((t) => t.week === 1);
@@ -133,27 +143,27 @@ export function ProgressPage({ roadmap, state }) {
       },
       {
         id: 'dsa-10',
-        title: '10 DSA Solved',
-        desc: 'Solve 10 problems with dates',
-        unlocked: dsaSolvedWithDate >= 10,
+        title: demoMeta ? '3 Problems Solved' : '10 DSA Solved',
+        desc: demoMeta ? 'Solve 3 practice problems' : 'Solve 10 problems with dates',
+        unlocked: dsaSolvedWithDate >= (demoMeta ? 3 : 10),
         icon: <NavIcon name="DSA" />,
       },
       {
         id: 'github-ship',
-        title: 'First GitHub Ship',
+        title: demoMeta ? 'First Project Shipped' : 'First GitHub Ship',
         desc: 'Complete a project with repo link',
         unlocked: shippedProject,
         icon: <NavIcon name="Projects" />,
       },
       {
         id: 'march-decision',
-        title: 'March Decision',
-        desc: 'Lock April Capstone emphasis',
+        title: demoMeta ? 'Track Decision' : 'March Decision',
+        desc: demoMeta ? 'Choose a focus direction' : 'Lock April Capstone emphasis',
         unlocked: decisionLocked,
         icon: <NavIcon name="Career" />,
       },
     ];
-  }, [tasks, projects, state, s.best]);
+  }, [tasks, projects, state, s.best, demoMeta]);
 
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
@@ -174,7 +184,9 @@ export function ProgressPage({ roadmap, state }) {
     <div className="prog-page" ref={pageRef}>
       <header className="prog-header">
         <div>
-          <div className="prog-kicker">20-WEEK ANALYTICS • JAN 10 – MAY 31, 2027</div>
+          <div className="prog-kicker">
+            {demoMeta ? 'SAMPLE ANALYTICS • RELATIVE TIMELINE' : '20-WEEK ANALYTICS • JAN 10 – MAY 31, 2027'}
+          </div>
           <h1 className="prog-title">Progress</h1>
         </div>
 
@@ -246,7 +258,7 @@ export function ProgressPage({ roadmap, state }) {
         <section className="prog-panel" aria-label="Planned vs Actual Hours">
           <div className="prog-panel-head">
             <h2 className="prog-panel-title">Planned vs Actual Hours</h2>
-            <span className="prog-panel-hint">9–12h / week</span>
+            <span className="prog-panel-hint">{demoMeta ? 'Weekly pace' : '9–12h / week'}</span>
           </div>
           <div className="prog-bars-list">
             {monthStats.map((m) => (
@@ -269,7 +281,9 @@ export function ProgressPage({ roadmap, state }) {
           <div>
             <h2 className="prog-panel-title">Study Consistency Heatmap</h2>
             <p className="prog-panel-sub">
-              Jan 10 – May 31, 2027 • Active days &amp; rest-day streak protection
+              {demoMeta
+                ? 'Active days & rest-day streak protection'
+                : 'Jan 10 – May 31, 2027 • Active days & rest-day streak protection'}
             </p>
           </div>
           <div className="prog-hm-right">
@@ -297,7 +311,7 @@ export function ProgressPage({ roadmap, state }) {
             </div>
 
             <div className="hm-weeks-grid">
-              {HEATMAP_WEEKS.map((week) => (
+              {heatmapWeeks.map((week) => (
                 <div key={week.col} className="hm-week-col">
                   <span className="hm-month-label">{week.month}</span>
                   {week.days.map((dateStr, rowIdx) => {

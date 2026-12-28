@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { NavIcon } from '../components/ui/Icons.jsx';
 import { batchReveal, staggerEnter, useGsapScope, withMotion } from '../lib/motion.js';
-import { deleteStudySession } from '../lib/store.js';
+import { deleteStudySession } from '../lib/sessionActions.js';
 
 const FILTERS = [
   { id: 'All', label: 'All' },
@@ -30,9 +30,16 @@ export function HistoryPage({
   onEditDsa,
   onOpenTaskDetail,
 }) {
-  const { tasks } = roadmap;
+  const { tasks, demoMeta } = roadmap;
   const [typeFilter, setTypeFilter] = useState('All');
   const pageRef = useRef(null);
+  const filters = useMemo(
+    () =>
+      FILTERS.map((f) =>
+        f.id === 'DSA' && demoMeta ? { ...f, label: demoMeta.problemLabel || 'Problem Sets' } : f
+      ),
+    [demoMeta]
+  );
 
   const entries = useMemo(() => {
     const sessionEntries = (state.sessions || []).map((s) => ({
@@ -59,7 +66,7 @@ export function HistoryPage({
         key: `DSA-${p.id}`,
         id: p.id,
         type: 'DSA',
-        badge: 'DSA Solve',
+        badge: demoMeta ? `${demoMeta.problemSingular || 'Problem'} Solve` : 'DSA Solve',
         date: p.dateSolved,
         title: `${p.problemNumber ? `#${p.problemNumber} ` : ''}${p.name}`,
         meta: [p.topic, p.difficulty, p.platform].filter(Boolean).join(' • '),
@@ -170,7 +177,7 @@ export function HistoryPage({
 
       <div className="hist-filter-bar">
         <div className="hist-filter-pills" role="group" aria-label="Filter history entries">
-          {FILTERS.map((f) => (
+          {filters.map((f) => (
             <button
               key={f.id}
               type="button"
@@ -197,7 +204,9 @@ export function HistoryPage({
           </h2>
           <p className="hist-empty-desc">
             {entries.length === 0
-              ? 'Your logged study sessions, solved DSA problems, and completed roadmap tasks will appear here chronologically with edit and delete controls.'
+              ? demoMeta
+                ? 'Your logged sessions, solved problems, and completed roadmap tasks will appear here chronologically with edit and delete controls.'
+                : 'Your logged study sessions, solved DSA problems, and completed roadmap tasks will appear here chronologically with edit and delete controls.'
               : 'Switch the filter above to view other recorded activity.'}
           </p>
         </section>

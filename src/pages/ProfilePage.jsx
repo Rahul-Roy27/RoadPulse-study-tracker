@@ -11,7 +11,7 @@ import { Modal } from '../components/ui/Modal.jsx';
 import { day } from '../lib/dates.js';
 import { staggerEnter, useGsapScope, withMotion } from '../lib/motion.js';
 import { history, streak, sumActualHours } from '../lib/streak.js';
-import { createEmptyState } from '../lib/store.js';
+import { createEmptyState } from '../lib/sessionActions.js';
 
 function getInitials(name) {
   const parts = (name || '').trim().split(/\s+/).filter(Boolean);
@@ -121,8 +121,8 @@ function validateBackupData(data) {
   return true;
 }
 
-export function ProfilePage({ roadmap, state, setState }) {
-  const { weeks, tasks, projects } = roadmap;
+export function ProfilePage({ roadmap, state, setState, demoMode = false }) {
+  const { weeks, tasks, projects, demoMeta } = roadmap;
   const savedProfile = state.profile || {};
 
   const [name, setName] = useState(savedProfile.name || '');
@@ -390,9 +390,11 @@ export function ProfilePage({ roadmap, state, setState }) {
   return (
     <div className="pb-page" ref={pageRef}>
       <header className="pb-header">
-        <h1 className="pb-title">Profile &amp; Backup</h1>
+        <h1 className="pb-title">{demoMode ? 'Profile' : 'Profile & Backup'}</h1>
         <p className="pb-subtitle">
-          Manage your student details, weekly study target, and portable roadmap backups.
+          {demoMode
+            ? 'In-memory demo profile and workspace summary (does not read or save browser storage).'
+            : 'Manage your student details, weekly study target, and portable roadmap backups.'}
         </p>
       </header>
 
@@ -474,7 +476,7 @@ export function ProfilePage({ roadmap, state, setState }) {
             </strong>
           </div>
           <div className="pb-stat-item">
-            <span className="pb-stat-label">DSA solved</span>
+            <span className="pb-stat-label">{demoMeta?.problemLabel || 'DSA solved'}</span>
             <strong className="pb-stat-val">{stats.dsaSolved}</strong>
           </div>
           <div className="pb-stat-item">
@@ -524,7 +526,7 @@ export function ProfilePage({ roadmap, state, setState }) {
               <span>Branch</span>
               <input
                 type="text"
-                placeholder="e.g. B.Tech CSE (AI & ML)"
+                placeholder={demoMode ? 'e.g. Sample Study Track' : 'e.g. B.Tech CSE (AI & ML)'}
                 value={branch}
                 onChange={(e) => setBranch(e.target.value)}
               />
@@ -636,7 +638,9 @@ export function ProfilePage({ roadmap, state, setState }) {
         <div className="pb-row-info">
           <h2 className="pb-card-title">Data &amp; Backup</h2>
           <p className="pb-card-sub">
-            Download a copy of your roadmap progress or restore from an earlier backup file.
+            {demoMode
+              ? 'Download a sample JSON snapshot or preview restoring a backup inside this demo session.'
+              : 'Download a copy of your roadmap progress or restore from an earlier backup file.'}
           </p>
           <div className="pb-export-meta">
             Last export: {formatExportTime(state.lastExportAt)}
@@ -678,8 +682,9 @@ export function ProfilePage({ roadmap, state, setState }) {
           <div className="pb-row-info">
             <h2 className="pb-danger-title">Danger Zone</h2>
             <p className="pb-card-sub">
-              Permanently remove your profile, study logs, DSA progress, and internship tracker
-              entries.
+              {demoMode
+                ? 'Clear the current in-memory demo profile, practice logs, problem sets, and applications.'
+                : 'Permanently remove your profile, study logs, DSA progress, and internship tracker entries.'}
             </p>
           </div>
 
@@ -719,7 +724,7 @@ export function ProfilePage({ roadmap, state, setState }) {
                 <strong>{importSummary.sessions}</strong>
               </div>
               <div className="pb-preview-item">
-                <span>DSA problems</span>
+                <span>{demoMeta?.problemLabel || 'DSA problems'}</span>
                 <strong>{importSummary.dsa}</strong>
               </div>
               <div className="pb-preview-item">
@@ -727,14 +732,20 @@ export function ProfilePage({ roadmap, state, setState }) {
                 <strong>{importSummary.customProjects}</strong>
               </div>
               <div className="pb-preview-item">
-                <span>Internships</span>
+                <span>{demoMeta?.applicationsTitle || 'Internships'}</span>
                 <strong>{importSummary.internships}</strong>
               </div>
             </div>
 
             <p className="pb-modal-warn">
-              Importing replaces all current data in <code>ai_de_roadmap_v1</code>. You can
-              download your current data first to keep a safe copy.
+              {demoMode ? (
+                'Importing replaces only this in-memory demo state. Saved browser data is untouched.'
+              ) : (
+                <>
+                  Importing replaces all current data in <code>ai_de_roadmap_v1</code>. You can
+                  download your current data first to keep a safe copy.
+                </>
+              )}
             </p>
 
             <div className="modal-actions between">
@@ -775,13 +786,18 @@ export function ProfilePage({ roadmap, state, setState }) {
           setDeleteOpen(false);
           setDeleteConfirm('');
         }}
-        title="Delete All RoadPulse Data"
-        subtitle="This permanently clears localStorage key ai_de_roadmap_v1 and cannot be undone."
+        title={demoMode ? 'Clear Demo Data' : 'Delete All RoadPulse Data'}
+        subtitle={
+          demoMode
+            ? 'Clears only this in-memory demo workspace.'
+            : 'This permanently clears localStorage key ai_de_roadmap_v1 and cannot be undone.'
+        }
       >
         <form onSubmit={handleDeleteAll} className="modal-form">
           <p className="pb-modal-warn">
-            Type <strong>DELETE</strong> below to confirm removing your profile, study logs, DSA
-            entries, custom projects, skills, reviews, and internships.
+            {demoMode
+              ? 'Type DELETE below to clear all in-memory demo entries back to empty.'
+              : 'Type DELETE below to confirm removing your profile, study logs, DSA entries, custom projects, skills, reviews, and internships.'}
           </p>
 
           <label className="field">

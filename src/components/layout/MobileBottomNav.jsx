@@ -1,20 +1,27 @@
 import { MenuIcon, NavIcon } from '../ui/Icons.jsx';
 
 const PRIMARY_MOBILE_TABS = [
-  { id: 'Today', label: 'Today' },
-  { id: 'Roadmap', label: 'Roadmap' },
-  { id: 'DSA', label: 'DSA' },
-  { id: 'Progress', label: 'Progress' },
+  { id: 'Today', label: 'Today', icon: 'Today' },
+  { id: 'Roadmap', label: 'Roadmap', icon: 'Roadmap' },
+  { id: 'DSA', label: 'DSA', icon: 'DSA' },
+  { id: 'Progress', label: 'Progress', icon: 'Progress' },
 ];
 
-export function MobileBottomNav({ activeTab, mobileOpen, onSelectTab, onToggleMore }) {
-  const primaryIdx = PRIMARY_MOBILE_TABS.findIndex((item) => item.id === activeTab);
-  const activeIdx = mobileOpen || primaryIdx === -1 ? PRIMARY_MOBILE_TABS.length : primaryIdx;
-  const isMoreActive = activeIdx === PRIMARY_MOBILE_TABS.length;
+export function MobileBottomNav({
+  activeTab,
+  mobileOpen,
+  onSelectTab,
+  onToggleMore,
+  tabs = PRIMARY_MOBILE_TABS,
+  className = '',
+}) {
+  const primaryIdx = tabs.findIndex((item) => item.id === activeTab);
+  const activeIdx = mobileOpen || primaryIdx === -1 ? tabs.length : primaryIdx;
+  const isMoreActive = activeIdx === tabs.length;
 
   return (
     <nav
-      className="mobile-bottom-bar"
+      className={`mobile-bottom-bar ${className}`.trim()}
       aria-label="Mobile quick navigation"
       style={{ '--active-idx': activeIdx }}
     >
@@ -22,7 +29,7 @@ export function MobileBottomNav({ activeTab, mobileOpen, onSelectTab, onToggleMo
         <span className="mobile-tab-glide-pill" />
       </span>
 
-      {PRIMARY_MOBILE_TABS.map((item, idx) => {
+      {tabs.map((item, idx) => {
         const active = activeIdx === idx;
         return (
           <button
@@ -52,7 +59,7 @@ export function MobileBottomNav({ activeTab, mobileOpen, onSelectTab, onToggleMo
                   <line x1="12" y1="13" x2="12" y2="15.8" />
                 </svg>
               ) : (
-                <NavIcon name={item.label} size={18} />
+                <NavIcon name={item.icon || item.label} size={18} />
               )}
             </span>
             <span className="mobile-tab-label">{item.label}</span>
